@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="author" content="المهندس منتظر عون">
     <meta name="copyright" content="جميع الحقوق محفوظة لدى المهندس منتظر عون">
-    <title>VoltAI Studio Pro | محاكي الكلاسيك كنترول والـ PLC والأردوينو (88 عنصر واقعي)</title>
+    <title>VoltAI Studio Pro | محاكي الكلاسيك كنترول وخطوط الإنتاج والـ PLC والأردوينو (88 عنصر واقعي)</title>
     <!-- جميع الحقوق محفوظة لدى المهندس منتظر عون -->
     <style>
         :root {
@@ -40,6 +40,7 @@
         .t-btn.ai-magic { background: linear-gradient(135deg, #2563eb, #7c3aed); border: none; color: #fff; box-shadow: 0 0 14px rgba(124,58,237,0.4); }
         .t-btn.auto-wire-btn { background: linear-gradient(135deg, #059669, #0284c7); border: none; color: #fff; }
         .t-btn.hmi-btn { background: linear-gradient(135deg, #d97706, #b45309); border: none; color: #fff; }
+        .t-btn.line-btn { background: linear-gradient(135deg, #0891b2, #1d4ed8); border: none; color: #fff; }
 
         /* Main Body & Sidebar */
         .studio-body { flex: 1; display: flex; position: relative; overflow: hidden; }
@@ -143,7 +144,7 @@
         .prop-bar.open { display: flex; flex-wrap: wrap; }
 
         .fault-toast { position: absolute; top: 52px; left: 8px; max-width: 390px; background: rgba(127,29,29,0.97); border: 1px solid #ef4444; color: #fecaca; padding: 9px 13px; border-radius: 10px; font-size: 0.77rem; line-height: 1.5; z-index: 90; display: none; }
-        .bottom-dock { position: absolute; bottom: 46px; left: 10px; right: 10px; max-width: 860px; height: 335px; background: rgba(18,22,32,0.98); border: 1px solid var(--panel-border); border-radius: 14px; z-index: 85; display: none; flex-direction: column; box-shadow: 0 -10px 30px rgba(0,0,0,0.75); overflow: hidden; }
+        .bottom-dock { position: absolute; bottom: 46px; left: 10px; right: 10px; max-width: 900px; height: 355px; background: rgba(18,22,32,0.98); border: 1px solid var(--panel-border); border-radius: 14px; z-index: 85; display: none; flex-direction: column; box-shadow: 0 -10px 30px rgba(0,0,0,0.75); overflow: hidden; }
         .bottom-dock.open { display: flex; }
         .dock-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: #171c26; border-bottom: 1px solid var(--panel-border); font-size: 0.8rem; font-weight: 800; }
         .dock-content { flex: 1; padding: 11px; overflow-y: auto; font-size: 0.8rem; }
@@ -163,6 +164,12 @@
         .bom-table th { background: #171c26; color: #38bdf8; }
         .ai-msg-box { background: #0b0e14; border: 1px solid #263042; border-radius: 8px; padding: 9px 11px; margin-top: 8px; line-height: 1.65; font-size: 0.78rem; }
         .challenge-card { background: #0b0e14; border: 1px solid #2d3748; border-radius: 9px; padding: 9px 11px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+        /* Production Line Studio Styles */
+        .line-card { background: #0b0e14; border: 1px solid #242c3a; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+        .line-badge { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 0.68rem; font-weight: 800; }
+        .line-badge.plc-on { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid #10b981; }
+        .line-badge.plc-off { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid #f59e0b; }
 
         /* HMI Panel Door Overlay */
         .hmi-modal { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.92); z-index: 190; display: none; align-items: center; justify-content: center; padding: 14px; }
@@ -261,6 +268,10 @@
             <button class="t-btn" onclick="stopSimulation()">
                 <svg class="svg-ic" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
                 <span>إيقاف</span>
+            </button>
+            <button class="t-btn line-btn" onclick="openDock('lines')" title="تصميم خطوط الإنتاج مع أو بدون PLC وبرمجتها">
+                <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="13" width="20" height="5" rx="1"/><circle cx="6" cy="15.5" r="1"/><circle cx="12" cy="15.5" r="1"/><circle cx="18" cy="15.5" r="1"/><path d="M5 13V7h5v6"/></svg>
+                <span>خطوط الإنتاج</span>
             </button>
             <button class="t-btn hmi-btn" onclick="openHmiDoor()" title="واجهة باب الخزانة الكهربائية">
                 <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="15" cy="12" r="1.5"/></svg>
@@ -390,7 +401,7 @@
         </main>
     </div>
 
-    <!-- HMI Panel Door Modal -->
+    <!-- HMI Panel Door Overlay -->
     <div class="hmi-modal" id="hmiModal" onclick="if(event.target===this)closeHmiDoor()">
         <div class="hmi-cabinet">
             <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #64748b;padding-bottom:10px;">
@@ -414,6 +425,10 @@
 
     <footer class="bottom-bar">
         <div style="display:flex;gap:5px;">
+            <button class="dock-trigger" id="trig-lines" onclick="openDock('lines')">
+                <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="13" width="20" height="5" rx="1"/><path d="M5 13V7h5v6"/></svg>
+                <span>خطوط الإنتاج</span>
+            </button>
             <button class="dock-trigger" id="trig-ai" onclick="openDock('ai')">
                 <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
                 <span>الذكاء الاصطناعي</span>
@@ -830,11 +845,11 @@
                 ]
             }
         ];
-
         /* =========================================================
            2. ENGINE STATE, AUTO-SAVE, SHARE LINK & DIN-RAIL SNAP
+           جميع الحقوق محفوظة لدى المهندس منتظر عون
            ========================================================= */
-        const STORAGE_KEY = 'voltai_studio_pro_v8';
+        const STORAGE_KEY = 'voltai_studio_pro_v9';
         const RAIL_CENTERS_Y = [98, 228, 358, 488];
         const DIN_MOUNT_PREFIXES = ['SUPPLY_', 'ATS_', 'MCB_', 'MPCB', 'KM_', 'AUX_', 'RELAY_', 'TIMER_', 'STAIR_', 'IMPULSE_', 'PHASE_', 'PTC_', 'SAFETY_', 'OVERLOAD', 'PLC_', 'S7_1200'];
 
@@ -854,8 +869,30 @@
         let scopeHistory = Array(40).fill(0);
         let scopePhaseTick = 0;
 
+        /* Production Line State */
+        let productionLine = {
+            name: 'خط تعبئة وتغطية العبوات',
+            hasPlc: true,
+            plcType: 'S7_1200_PLC',
+            conveyorRunning: false,
+            fillingActive: false,
+            cappingActive: false,
+            hopperLevel: 85,
+            s1Detected: false,
+            s2Detected: false,
+            prodCount: 0,
+            beltOffset: 0,
+            capStroke: 0,
+            aiExplanation: 'عند التشغيل، يتحرك السير (M1) حتى تصل العبوة إلى الحساس (S1) فيتوقف السير ويفتح صمام التعبئة (FILL) ثم يكمل السير إلى (S2) لتغطية العبوة وحساب قطعة جديدة (PROD).'
+        };
+
         function saveToLocalStorage() {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ nodes, wires, nodeSeq, tankLevel, sewageLevel, totalRunningHours, totalEnergyKwh, customLadderRungs })); } catch (e) {}
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    nodes, wires, nodeSeq, tankLevel, sewageLevel,
+                    totalRunningHours, totalEnergyKwh, customLadderRungs, productionLine
+                }));
+            } catch (e) {}
         }
 
         function encodeUtf8Base64(str) {
@@ -897,6 +934,7 @@
                     if (d.totalRunningHours !== undefined) totalRunningHours = d.totalRunningHours;
                     if (d.totalEnergyKwh !== undefined) totalEnergyKwh = d.totalEnergyKwh;
                     if (Array.isArray(d.customLadderRungs)) customLadderRungs = d.customLadderRungs;
+                    if (d.productionLine) productionLine = { ...productionLine, ...d.productionLine };
                     nodes.forEach(n => { n.pressed = false; n.damaged = false; });
                     renderAllNodes();
                     return true;
@@ -914,7 +952,8 @@
                 wires,
                 nodeSeq,
                 customLadderRungs,
-                arduinoCode
+                arduinoCode,
+                productionLine
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -941,6 +980,7 @@
                     nodeSeq = d.nodeSeq || nodes.length;
                     if (Array.isArray(d.customLadderRungs)) customLadderRungs = d.customLadderRungs;
                     if (typeof d.arduinoCode === 'string') arduinoCode = d.arduinoCode;
+                    if (d.productionLine) productionLine = { ...productionLine, ...d.productionLine };
                     nodes.forEach(n => { n.pressed = false; n.damaged = false; });
                     renderAllNodes();
                     saveToLocalStorage();
@@ -1329,161 +1369,260 @@
             if (dotEl) dotEl.classList.add('active');
         }
 
-        function setWireGauge(val) { currentWireGauge = val; }
+        function setWireGauge(g) { currentWireGauge = g; }
 
-        function showProbeReading(text) {
-            const badge = document.getElementById('probeBadge');
-            badge.innerHTML = `⚡ مقياس الفحص: <span style="color:#facc15;">${escapeHtml(text)}</span>`;
-            badge.style.display = 'block';
+        function showProbeReading(msg) {
+            const b = document.getElementById('probeBadge');
+            b.innerHTML = '⚡ ' + msg;
+            b.style.display = 'block';
         }
 
         function handlePortClick(e, nodeId, portId) {
             e.stopPropagation();
-            if (isRunning && !pendingPort) {
-                const n = nodes.find(x => x.id === nodeId);
-                let vText = '0 V';
-                if (['L1', 'L2', 'L3', '1', '3', '5', 'L', 'V1'].includes(portId)) vText = '230V AC / 400V 3~';
-                else if (['N', 'N1', 'N2', '0V', 'GND', 'BU-', 'COM', 'V2'].includes(portId)) vText = '0V (Neutral / GND)';
-                else if (['L+', '24V', 'BN+'].includes(portId)) vText = '+24V DC';
-                else if (['5V', 'VCC'].includes(portId)) vText = '+5V DC';
-                else if (['3V3'].includes(portId)) vText = '+3.3V DC';
-                else if (n && (n.energized || n.running || n.q0 || n.d7)) vText = 'LIVE (مُغذى)';
-                showProbeReading(`${(n && n.tag) || ''}:${portId} ➔ ${vText}`);
+            const node = nodes.find(n => n.id === nodeId);
+            if (!node) return;
+            if (!isRunning) {
+                if (!pendingPort) {
+                    pendingPort = { nodeId, portId };
+                    document.getElementById('wiringHint').textContent = `اختر الطرف الثاني لـ ${node.tag}:${portId}`;
+                    renderAllNodes();
+                } else {
+                    if (pendingPort.nodeId === nodeId && pendingPort.portId === portId) {
+                        pendingPort = null; document.getElementById('wiringHint').textContent = ''; renderAllNodes(); return;
+                    }
+                    const exists = wires.some(w => (w.fromNode === pendingPort.nodeId && w.fromPort === pendingPort.portId && w.toNode === nodeId && w.toPort === portId) || (w.fromNode === nodeId && w.fromPort === portId && w.toNode === pendingPort.nodeId && w.toPort === pendingPort.portId));
+                    if (!exists) {
+                        saveHistory();
+                        wires.push({
+                            id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                            fromNode: pendingPort.nodeId, fromPort: pendingPort.portId,
+                            toNode: nodeId, toPort: portId,
+                            color: currentWireColor, gauge: currentWireGauge,
+                            ampLimit: WIRE_AMPACITY[currentWireGauge] || 16,
+                            currentA: 0, energized: false, shorted: false, overheated: false
+                        });
+                        saveToLocalStorage();
+                    }
+                    pendingPort = null; document.getElementById('wiringHint').textContent = ''; renderAllNodes();
+                }
                 return;
             }
-            if (!pendingPort) {
-                pendingPort = { nodeId, portId };
-                document.getElementById('wiringHint').textContent = `اختر الطرف الثاني... (${currentWireGauge}mm²)`;
-                renderAllNodes();
-            } else {
-                if (pendingPort.nodeId !== nodeId || pendingPort.portId !== portId) {
-                    saveHistory();
-                    wires.push({
-                        id: 'w_' + Date.now() + Math.random().toString(16).slice(2, 5),
-                        fromNode: pendingPort.nodeId, fromPort: pendingPort.portId,
-                        toNode: nodeId, toPort: portId,
-                        color: currentWireColor, gauge: currentWireGauge,
-                        ampLimit: WIRE_AMPACITY[currentWireGauge] || 16,
-                        live: false, shorted: false, overheated: false
-                    });
-                    saveToLocalStorage();
-                }
-                pendingPort = null;
-                document.getElementById('wiringHint').textContent = '';
-                renderAllNodes();
-            }
+            const connectedWires = wires.filter(w => (w.fromNode === nodeId && w.fromPort === portId) || (w.toNode === nodeId && w.toPort === portId));
+            const isLive = connectedWires.some(w => w.energized);
+            const cur = connectedWires.reduce((m, w) => Math.max(m, w.currentA || 0), 0);
+            const vStr = isLive ? (['L+', '5V', '3V3', '24V', 'BN+', 'VCC', 'ANODE'].includes(portId) ? '24.0V DC' : (['0V', 'GND', 'BU-', 'CATH'].includes(portId) ? '0.0V (GND)' : '230V / 400V~')) : '0.0V';
+            showProbeReading(`${node.tag}:${portId} | ${vStr} | ${cur.toFixed(1)}A`);
         }
 
-        function getPortCoords(nodeId, portId) {
-            const node = nodes.find(n => n.id === nodeId);
-            if (!node) return null;
+        function getPortCenter(node, portId) {
             const def = getCompDef(node.type);
-            if (!def) return null;
-            const p = def.ports.find(x => x.id === portId) || def.ports[0];
-            if (!p) return null;
+            if (!def) return { x: node.x, y: node.y };
+            const p = def.ports.find(x => x.id === portId) || { x: def.w / 2, y: def.h / 2 };
             const cx = def.w / 2, cy = def.h / 2;
-            const rad = ((node.rot || 0) * Math.PI) / 180;
             const dx = p.x - cx, dy = p.y - cy;
-            const rx = cx + dx * Math.cos(rad) - dy * Math.sin(rad);
-            const ry = cy + dx * Math.sin(rad) + dy * Math.cos(rad);
-            return { x: node.x + rx, y: node.y + ry };
+            const rad = ((node.rot || 0) * Math.PI) / 180;
+            return { x: node.x + cx + dx * Math.cos(rad) - dy * Math.sin(rad), y: node.y + cy + dx * Math.sin(rad) + dy * Math.cos(rad) };
         }
 
         function drawWires() {
             const svg = document.getElementById('wiresSvg');
             svg.innerHTML = '';
-            wires.forEach((w, idx) => {
-                const p1 = getPortCoords(w.fromNode, w.fromPort), p2 = getPortCoords(w.toNode, w.toPort);
-                if (!p1 || !p2) return;
-                const laneOffset = ((idx % 5) - 2) * 5;
-                const midY = (p1.y + p2.y) / 2 + laneOffset;
-                const pathD = `M ${p1.x} ${p1.y} L ${p1.x} ${midY} L ${p2.x} ${midY} L ${p2.x} ${p2.y}`;
-                const strokeW = Math.min(6, 2.6 + parseFloat(w.gauge || '1.5') * 0.35);
+            wires.forEach(w => {
+                const n1 = nodes.find(n => n.id === w.fromNode);
+                const n2 = nodes.find(n => n.id === w.toNode);
+                if (!n1 || !n2) return;
+                const p1 = getPortCenter(n1, w.fromPort), p2 = getPortCenter(n2, w.toPort);
+                const midY = (p1.y + p2.y) / 2;
+                const d = `M ${p1.x} ${p1.y} L ${p1.x} ${midY} L ${p2.x} ${midY} L ${p2.x} ${p2.y}`;
                 const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                path.setAttribute('d', pathD);
-                path.setAttribute('stroke', w.color);
+                path.setAttribute('d', d);
+                path.setAttribute('stroke', w.color || '#ef4444');
+                const gNum = parseFloat(w.gauge || '1.5');
+                const strokeW = gNum >= 6 ? 4.4 : (gNum >= 2.5 ? 3.5 : 2.8);
                 path.setAttribute('stroke-width', strokeW);
-                path.setAttribute('class', 'wire-stroke' + (w.id === selectedWireId ? ' wire-selected' : '') + (w.live && isRunning ? ' wire-energized' : '') + (w.shorted ? ' wire-shorted' : '') + (w.overheated ? ' wire-overheated' : ''));
-                path.onclick = (e) => {
+                let cls = 'wire-stroke';
+                if (w.id === selectedWireId) cls += ' wire-selected';
+                if (w.shorted) cls += ' wire-shorted';
+                else if (w.overheated) cls += ' wire-overheated';
+                else if (w.energized) cls += ' wire-energized';
+                path.setAttribute('class', cls);
+                path.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    if (isRunning) {
-                        const warn = w.overheated ? ' 🔥 تحذير: السلك يسخن بسبب زيادة التيار!' : '';
-                        showProbeReading(`سلك (${w.gauge || '1.5'} mm² / Max ${w.ampLimit || 16}A) ➔ ${w.live ? 'مُغذى بالتيار' : 'مفتوح 0V'}${warn}`);
-                    } else {
-                        selectWire(w.id);
-                    }
-                };
+                    if (!isRunning) selectWire(w.id);
+                    else showProbeReading(`سلك ${w.gauge || '1.5'}mm² (حد ${w.ampLimit || 16}A) | التيار: ${(w.currentA || 0).toFixed(1)}A`);
+                });
                 svg.appendChild(path);
             });
         }
 
+        /* =========================================================
+           4. SMART AUTO-WIRE FOR EXISTING COMPONENTS ON BOARD
+           ========================================================= */
         function smartAutoWireBoard() {
-            if (nodes.length < 2) { alert('أضف عناصر إلى اللوحة أولاً ثم اضغط توصيل تلقائي.'); return; }
-            saveHistory();
-            const find = t => nodes.find(n => n.type === t);
-            const sup = find('SUPPLY_3P'), mcb3 = find('MCB_3P'), mcb1 = find('MCB_1P');
-            const kms = nodes.filter(n => n.type.startsWith('KM_'));
-            const ol = find('OVERLOAD'), mot = find('MOTOR_SD') || find('MOTOR_PTC');
-            const s0 = find('BTN_STOP'), s1 = find('BTN_START'), tBox = find('MOTOR_TERMINAL_BOX');
-            let added = 0;
-            const link = (a, pa, b, pb, col, g = '2.5') => {
-                if (!a || !b) return;
-                if (!wires.some(w => (w.fromNode === a.id && w.fromPort === pa && w.toNode === b.id && w.toPort === pb) || (w.fromNode === b.id && w.fromPort === pb && w.toNode === a.id && w.toPort === pa))) {
-                    wires.push({ id: 'w_' + Date.now() + Math.random(), fromNode: a.id, fromPort: pa, toNode: b.id, toPort: pb, color: col, gauge: g, ampLimit: WIRE_AMPACITY[g] || 25 });
-                    added++;
-                }
-            };
-            if (sup && mcb3) { link(sup, 'L1', mcb3, '1', '#ef4444', '4.0'); link(sup, 'L2', mcb3, '3', '#eab308', '4.0'); link(sup, 'L3', mcb3, '5', '#3b82f6', '4.0'); link(sup, 'N', mcb3, 'N1', '#38bdf8', '4.0'); }
-            if (mcb3 && kms[0]) { link(mcb3, '2', kms[0], 'L1', '#ef4444', '4.0'); link(mcb3, '4', kms[0], 'L2', '#eab308', '4.0'); link(mcb3, '6', kms[0], 'L3', '#3b82f6', '4.0'); }
-            if (kms[0] && ol) { link(kms[0], 'T1', ol, 'T1', '#ef4444', '4.0'); link(kms[0], 'T2', ol, 'T2', '#eab308', '4.0'); link(kms[0], 'T3', ol, 'T3', '#3b82f6', '4.0'); }
-            if (ol && mot) { link(ol, 'T1', mot, 'U1', '#ef4444', '4.0'); link(ol, 'T2', mot, 'V1', '#eab308', '4.0'); link(ol, 'T3', mot, 'W1', '#3b82f6', '4.0'); }
-            else if (kms[0] && mot) { link(kms[0], 'T1', mot, 'U1', '#ef4444', '4.0'); link(kms[0], 'T2', mot, 'V1', '#eab308', '4.0'); link(kms[0], 'T3', mot, 'W1', '#3b82f6', '4.0'); }
-            if (mot && tBox) { link(mot, 'W2', tBox, 'W2', '#ef4444', '4.0'); link(mot, 'U2', tBox, 'U2', '#eab308', '4.0'); link(mot, 'V2', tBox, 'V2', '#3b82f6', '4.0'); }
-            if (mcb3 && mcb1) link(mcb3, '2', mcb1, '1', '#ef4444', '1.5');
-            if (mcb1 && s0) link(mcb1, '2', s0, '1', '#ef4444', '1.5');
-            if (s0 && s1) link(s0, '2', s1, '3', '#ef4444', '1.5');
-            if (s1 && kms[0]) {
-                link(s1, '4', kms[0], 'A1', '#ef4444', '1.5');
-                link(s1, '3', kms[0], '13', '#ef4444', '1.5');
-                link(s1, '4', kms[0], '14', '#ef4444', '1.5');
-                if (mcb3) link(kms[0], 'A2', mcb3, 'N2', '#38bdf8', '1.5');
+            if (!nodes.length) {
+                alert('أضف عناصر على اللوحة أولاً ثم اضغط توصيل تلقائي.');
+                return;
             }
-            drawWires(); saveToLocalStorage();
-            showProbeReading(added > 0 ? `تم توصيل ${added} سلك تلقائياً بنجاح!` : 'العناصر موصلة مسبقاً.');
+            saveHistory();
+            let addedCount = 0;
+
+            function tryConnect(nA, pA, nB, pB, color, gauge) {
+                if (!nA || !nB) return;
+                const dA = getCompDef(nA.type), dB = getCompDef(nB.type);
+                if (!dA || !dB) return;
+                if (!dA.ports.some(p => p.id === pA) || !dB.ports.some(p => p.id === pB)) return;
+                const exists = wires.some(w =>
+                    (w.fromNode === nA.id && w.fromPort === pA && w.toNode === nB.id && w.toPort === pB) ||
+                    (w.fromNode === nB.id && w.fromPort === pB && w.toNode === nA.id && w.toPort === pA)
+                );
+                if (!exists) {
+                    wires.push({
+                        id: 'w_auto_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        fromNode: nA.id, fromPort: pA, toNode: nB.id, toPort: pB,
+                        color: color || '#ef4444', gauge: gauge || '2.5',
+                        ampLimit: WIRE_AMPACITY[gauge || '2.5'] || 25,
+                        currentA: 0, energized: false, shorted: false, overheated: false
+                    });
+                    addedCount++;
+                }
+            }
+
+            const supplies = nodes.filter(n => n.type === 'SUPPLY_3P' || n.type === 'CAT_GENSET');
+            const mcb3p = nodes.filter(n => n.type === 'MCB_3P');
+            const mcb1p = nodes.filter(n => n.type === 'MCB_1P');
+            const contactors = nodes.filter(n => n.type.startsWith('KM_'));
+            const overloads = nodes.filter(n => n.type === 'OVERLOAD');
+            const motors = nodes.filter(n => n.type.startsWith('MOTOR_') || n.type === 'VALVE_PUMP_UNIT');
+            const starts = nodes.filter(n => n.type === 'BTN_START');
+            const stops = nodes.filter(n => n.type === 'BTN_STOP');
+            const lamps = nodes.filter(n => n.type.startsWith('LAMP_'));
+            const timers = nodes.filter(n => n.type === 'TIMER_RELAY');
+            const plcs = nodes.filter(n => n.type.startsWith('PLC_') || n.type === 'S7_1200_PLC');
+            const arduinos = nodes.filter(n => n.type.startsWith('ARDUINO_') || n.type === 'ESP32_BOARD');
+            const relays5v = nodes.filter(n => n.type === 'RELAY_5V');
+            const sensors5v = nodes.filter(n => ['HCSR04', 'DHT22', 'SERVO_MOTOR'].includes(n.type));
+
+            if (supplies.length && mcb3p.length) {
+                tryConnect(supplies[0], 'L1', mcb3p[0], '1', '#ef4444', '4.0');
+                tryConnect(supplies[0], 'L2', mcb3p[0], '3', '#eab308', '4.0');
+                tryConnect(supplies[0], 'L3', mcb3p[0], '5', '#3b82f6', '4.0');
+                tryConnect(supplies[0], 'N', mcb3p[0], 'N1', '#38bdf8', '4.0');
+            }
+            if (mcb3p.length && contactors.length) {
+                tryConnect(mcb3p[0], '2', contactors[0], 'L1', '#ef4444', '4.0');
+                tryConnect(mcb3p[0], '4', contactors[0], 'L2', '#eab308', '4.0');
+                tryConnect(mcb3p[0], '6', contactors[0], 'L3', '#3b82f6', '4.0');
+            }
+            if (contactors.length && overloads.length) {
+                tryConnect(contactors[0], 'T1', overloads[0], 'T1', '#ef4444', '2.5');
+                tryConnect(contactors[0], 'T2', overloads[0], 'T2', '#eab308', '2.5');
+                tryConnect(contactors[0], 'T3', overloads[0], 'T3', '#3b82f6', '2.5');
+            }
+            if (motors.length) {
+                const src = overloads[0] || contactors[0] || mcb3p[0];
+                if (src) {
+                    const p1 = overloads[0] ? 'T1' : (contactors[0] ? 'T1' : '2');
+                    const p2 = overloads[0] ? 'T2' : (contactors[0] ? 'T2' : '4');
+                    const p3 = overloads[0] ? 'T3' : (contactors[0] ? 'T3' : '6');
+                    tryConnect(src, p1, motors[0], 'U1', '#ef4444', '2.5');
+                    tryConnect(src, p2, motors[0], 'V1', '#eab308', '2.5');
+                    tryConnect(src, p3, motors[0], 'W1', '#3b82f6', '2.5');
+                }
+            }
+            if (mcb1p.length && stops.length) {
+                tryConnect(mcb1p[0], '2', stops[0], '1', '#ef4444', '1.5');
+            }
+            if (stops.length && starts.length) {
+                tryConnect(stops[0], '2', starts[0], '3', '#10b981', '1.5');
+            }
+            if (starts.length && contactors.length) {
+                tryConnect(starts[0], '4', contactors[0], 'A1', '#10b981', '1.5');
+                tryConnect(contactors[0], '13', starts[0], '3', '#10b981', '1.5');
+                tryConnect(contactors[0], '14', starts[0], '4', '#10b981', '1.5');
+            }
+            if (contactors.length && supplies.length) {
+                tryConnect(contactors[0], 'A2', supplies[0], 'N', '#38bdf8', '1.5');
+            }
+            if (contactors.length && timers.length) {
+                tryConnect(contactors[0], '14', timers[0], 'A1', '#f59e0b', '1.5');
+                if (supplies.length) tryConnect(timers[0], 'A2', supplies[0], 'N', '#38bdf8', '1.5');
+            }
+            if (lamps.length && contactors.length) {
+                tryConnect(contactors[0], '14', lamps[0], 'X1', '#10b981', '1.5');
+                if (supplies.length) tryConnect(lamps[0], 'X2', supplies[0], 'N', '#38bdf8', '1.5');
+            }
+            if (plcs.length) {
+                if (supplies.length) {
+                    tryConnect(supplies[0], 'L1', plcs[0], 'L+', '#ef4444', '1.5');
+                    tryConnect(supplies[0], 'N', plcs[0], '0V', '#38bdf8', '1.5');
+                }
+                if (starts.length) tryConnect(starts[0], '4', plcs[0], 'I0.0', '#10b981', '1.5');
+                if (stops.length) tryConnect(stops[0], '2', plcs[0], 'I0.1', '#ef4444', '1.5');
+                if (contactors.length) tryConnect(plcs[0], 'Q0.0', contactors[0], 'A1', '#10b981', '1.5');
+            }
+            if (arduinos.length) {
+                if (relays5v.length) {
+                    tryConnect(arduinos[0], '5V', relays5v[0], 'VCC', '#ef4444', '1.5');
+                    tryConnect(arduinos[0], 'GND', relays5v[0], 'GND', '#38bdf8', '1.5');
+                    tryConnect(arduinos[0], 'D7', relays5v[0], 'IN', '#10b981', '1.5');
+                }
+                sensors5v.forEach(s => {
+                    const defS = getCompDef(s.type);
+                    if (defS) {
+                        const pPin = defS.ports.find(x => ['TRIG', 'DATA', 'PWM'].includes(x.id));
+                        tryConnect(arduinos[0], '5V', s, 'VCC', '#ef4444', '1.5');
+                        tryConnect(arduinos[0], 'GND', s, 'GND', '#38bdf8', '1.5');
+                        if (pPin) tryConnect(arduinos[0], 'A0', s, pPin.id, '#10b981', '1.5');
+                    }
+                });
+            }
+
+            drawWires();
+            saveToLocalStorage();
+            showProbeReading(addedCount > 0 ? `تم توصيل ${addedCount} سلك تلقائياً بنجاح!` : 'جميع العناصر الأساسية متصلة مسبقاً أو تحتاج لطرف إضافي.');
         }
 
         /* =========================================================
-           4. INTERACTIVE ACTUATORS & LIVE SIMULATION ENGINE
+           5. LIVE SIMULATION ENGINE & PRODUCTION LINE ANIMATION
            ========================================================= */
-        function pressButton(e, id, state) {
-            e.stopPropagation();
-            const n = nodes.find(x => x.id === id);
-            if (!n) return;
-            n.pressed = state;
-            playSoundEffect('clack');
-            const release = () => {
-                n.pressed = false;
-                renderAllNodes();
-                if (isRunning) evaluateCircuitStep();
-                window.removeEventListener('pointerup', release);
-            };
-            window.addEventListener('pointerup', release);
+        function toggleSimulation() { if (isRunning) stopSimulation(); else startSimulation(); }
+
+        function startSimulation() {
+            isRunning = true;
+            const btn = document.getElementById('btnRunSim');
+            btn.classList.add('run-active');
+            btn.innerHTML = `<svg class="svg-ic" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>إيقاف مؤقت</span>`;
+            document.getElementById('simStatusText').textContent = 'الوضع: المحاكاة نشطة (تيار حي)';
+            document.getElementById('faultToast').style.display = 'none';
+            runSimulationStep();
+            simInterval = setInterval(runSimulationStep, 220);
+        }
+
+        function stopSimulation() {
+            isRunning = false;
+            clearInterval(simInterval);
+            const btn = document.getElementById('btnRunSim');
+            btn.classList.remove('run-active');
+            btn.innerHTML = `<svg class="svg-ic" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>تشغيل</span>`;
+            document.getElementById('simStatusText').textContent = 'الوضع: متوقف';
+            plcAutoLatch = false;
+            productionLine.conveyorRunning = false;
+            productionLine.fillingActive = false;
+            productionLine.cappingActive = false;
+            wires.forEach(w => { w.energized = false; w.shorted = false; w.overheated = false; w.currentA = 0; });
+            nodes.forEach(n => { n.energized = false; n.running = false; n.q0 = false; n.q1 = false; n.d7 = false; n.servoOn = false; n.timerSec = n.timerMax || 5.0; n.timerDone = false; });
             renderAllNodes();
-            if (isRunning) evaluateCircuitStep();
+            if (document.getElementById('bottomDock').classList.contains('open')) refreshActiveDock();
         }
 
         function toggleBreaker(id) {
             const n = nodes.find(x => x.id === id);
             if (!n) return;
             n.tripped = !n.tripped;
-            playSoundEffect(n.tripped ? 'trip' : 'clack');
-            if (!n.tripped) {
-                nodes.forEach(x => x.damaged = false);
-                wires.forEach(w => { w.shorted = false; w.overheated = false; });
-                document.getElementById('faultToast').style.display = 'none';
-            }
+            if (!n.tripped) n.damaged = false;
+            playSoundEffect('clack');
             renderAllNodes(); saveToLocalStorage();
-            if (isRunning) evaluateCircuitStep();
+            if (isRunning) runSimulationStep();
         }
 
         function toggleSwitchState(id) {
@@ -1491,741 +1630,430 @@
             if (!n) return;
             n.swState = !n.swState;
             playSoundEffect('clack');
-            if (n.type === 'OVERLOAD' && !n.swState) {
-                document.getElementById('faultToast').style.display = 'none';
-            }
             renderAllNodes(); saveToLocalStorage();
-            if (isRunning) evaluateCircuitStep();
+            if (isRunning) runSimulationStep();
         }
 
-        function cycleSelector(id, count) {
+        function cycleSelector(id, maxPos) {
             const n = nodes.find(x => x.id === id);
             if (!n) return;
-            n.selPos = ((n.selPos || 0) + 1) % count;
+            n.selPos = ((n.selPos || 0) + 1) % maxPos;
             playSoundEffect('clack');
             renderAllNodes(); saveToLocalStorage();
-            if (isRunning) evaluateCircuitStep();
-        }
-
-        function cycleTerminalLinks(id) {
-            const n = nodes.find(x => x.id === id);
-            if (!n) return;
-            const modes = ['STAR', 'DELTA', 'OPEN'];
-            n.linkMode = modes[(modes.indexOf(n.linkMode || 'STAR') + 1) % modes.length];
-            playSoundEffect('clack');
-            renderAllNodes(); saveToLocalStorage();
-            if (selectedNodeId === id) selectNode(id);
-            if (isRunning) evaluateCircuitStep();
+            if (isRunning) runSimulationStep();
         }
 
         function setAnalogVal(id, val) {
             const n = nodes.find(x => x.id === id);
             if (!n) return;
-            n.analogVal = Number(val);
-            if (n.type === 'TX_LEVEL_420' || n.type === 'HCSR04') tankLevel = n.analogVal;
+            n.analogVal = parseFloat(val);
             renderAllNodes(); saveToLocalStorage();
-            if (selectedNodeId === id) selectNode(id);
-            if (isRunning) evaluateCircuitStep();
+            if (isRunning) runSimulationStep();
         }
 
-        function toggleSimulation() {
-            if (isRunning) { stopSimulation(); return; }
-            if (!nodes.length) { alert('أضف عناصر إلى اللوحة أو اختر دائرة جاهزة من الذكاء الاصطناعي أولاً.'); return; }
-            isRunning = true;
-            document.getElementById('btnRunSim').classList.add('run-active');
-            document.getElementById('simStatusText').innerHTML = '<span style="color:#10b981;font-weight:bold;">● المحاكاة قيد التشغيل (Live 2.5D)</span>';
-            simInterval = setInterval(evaluateCircuitStep, 300);
-            evaluateCircuitStep();
+        function cycleTerminalLinks(id) {
+            const n = nodes.find(x => x.id === id);
+            if (!n) return;
+            const order = ['STAR', 'DELTA', 'OPEN'];
+            n.linkMode = order[(order.indexOf(n.linkMode || 'STAR') + 1) % order.length];
+            playSoundEffect('clack');
+            renderAllNodes(); saveToLocalStorage();
+            if (isRunning) runSimulationStep();
         }
 
-        function stopSimulation() {
-            isRunning = false;
-            clearInterval(simInterval);
-            document.getElementById('btnRunSim').classList.remove('run-active');
-            document.getElementById('simStatusText').textContent = 'الوضع: متوقف (جاهز للتعديل والتوصيل)';
-            nodes.forEach(n => {
-                n.energized = false; n.running = false; n.q0 = false; n.q1 = false;
-                n.d7 = false; n.servoOn = false; n.damaged = false; n.faultLit = false;
-                if (n.type === 'TIMER_RELAY') { n.timerSec = n.timerMax || 5.0; n.timerDone = false; }
-                if (n.type === 'VOLTMETER') n.voltVal = '0 V';
-                if (n.type === 'FREQ_METER') n.freqVal = '0.0Hz';
-                if (n.type === 'AMMETER') n.ampVal = '0.0 A';
-                if (n.type === 'MULTIMETER') n.reading = '0.00 A';
-            });
-            wires.forEach(w => { w.live = false; w.shorted = false; w.overheated = false; });
+        function pressButton(e, id, state) {
+            e.stopPropagation();
+            const n = nodes.find(x => x.id === id);
+            if (!n) return;
+            n.pressed = state;
+            if (state) playSoundEffect('clack');
             renderAllNodes();
-            if (document.getElementById('hmiModal').classList.contains('open')) renderHmiGrid();
+            if (isRunning) runSimulationStep();
+            if (state) setTimeout(() => { n.pressed = false; renderAllNodes(); if (isRunning) runSimulationStep(); }, 320);
         }
 
-        function evaluateCircuitStep() {
-            if (!isRunning) return;
+        function isPassThroughActive(node, portA, portB) {
+            if (node.damaged) return false;
+            const t = node.type;
+            if (t === 'SUPPLY_3P' || t === 'CAT_GENSET' || t.startsWith('DIST_') || t.startsWith('BUS_') || t === 'SOCKET_16A') return true;
+            if (t === 'MCB_3P' || t === 'MCB_1P' || t === 'MPCB') return !node.tripped;
+            if (t === 'ATS_EOQ3') return true;
+            if (t === 'BTN_START' || t === 'BTN_DUAL') return !!node.pressed;
+            if (t === 'BTN_STOP') return !node.pressed;
+            if (t === 'E_STOP') return !node.swState;
+            if (t === 'SW_0_1') return !!node.swState;
+            if (t === 'SEL_1_0_2') { const p = node.selPos || 0; return (p === 1 && portB === '1') || (p === 2 && portB === '2'); }
+            if (t === 'SEL_1_2_3') { const p = node.selPos || 0; return (p === 0 && portB === '1') || (p === 1 && portB === '2') || (p === 2 && portB === '3'); }
+            if (t === 'LIMIT_SW' || t === 'FLOAT_SW' || t === 'THERMOSTAT') return !!node.swState;
+            if (t === 'OVERLOAD') return !node.swState;
+            if (t.startsWith('KM_') || t.startsWith('RELAY_') || t === 'AUX_2' || t === 'AUX_4' || t === 'KM_TIMER' || t === 'AUX_MCB') return !!node.energized;
+            if (t === 'TIMER_RELAY') return !!node.timerDone;
+            return false;
+        }
 
-            // 1. Short Circuit Detection (Direct Phase-to-Neutral or Phase-to-Phase fault)
-            let shortFound = false;
-            wires.forEach(w => {
-                const n1 = nodes.find(n => n.id === w.fromNode), n2 = nodes.find(n => n.id === w.toNode);
-                if (!n1 || !n2) return;
-                const isSupply = n => ['SUPPLY_3P', 'MCB_3P', 'ATS_GRID', 'ATS_GEN', 'CAT_GENSET'].includes(n.type);
-                const isPhase = p => ['L1', 'L2', 'L3', '1', '3', '5', '2', '4', '6', 'L'].includes(p);
-                const isNeutral = p => ['N', 'N1', 'N2', 'PE'].includes(p);
-                if (isSupply(n1) && isSupply(n2)) {
-                    if ((isPhase(w.fromPort) && isNeutral(w.toPort)) || (isNeutral(w.fromPort) && isPhase(w.toPort)) ||
-                        (n1.id === n2.id && isPhase(w.fromPort) && isPhase(w.toPort) && w.fromPort !== w.toPort)) {
-                        w.shorted = true; shortFound = true;
-                    }
-                }
+        function runSimulationStep() {
+            const sources = nodes.filter(n => {
+                if (n.damaged || n.tripped) return false;
+                if (n.type === 'SUPPLY_3P') return true;
+                if (n.type === 'CAT_GENSET') return !!n.swState;
+                if (n.type === 'ATS_GRID') return n.swState !== false;
+                if (n.type === 'ATS_GEN') return !!n.swState;
+                return false;
             });
-
-            if (shortFound) {
-                playSoundEffect('trip');
-                nodes.forEach(b => { if (b.type === 'MCB_3P' || b.type === 'MCB_1P' || b.type === 'MPCB') b.tripped = true; });
-                showFault('🔥 قصر كهربائي مباشر (Short Circuit)! فصل القاطع الرئيسي فوراً لحماية اللوحة.');
-                renderAllNodes();
-                return;
-            }
-
-            // 2. Check Upstream Breakers & Power Sources
-            const breakers = nodes.filter(n => ['MCB_3P', 'MCB_1P', 'MPCB'].includes(n.type));
-            const anyBreakerTripped = breakers.some(b => b.tripped);
-
-            const hasSupply = !anyBreakerTripped && nodes.some(n =>
-                n.type === 'SUPPLY_3P' ||
-                (n.type === 'ATS_GRID' && n.swState !== false) ||
-                (n.type === 'ATS_GEN' && n.swState) ||
-                (n.type === 'CAT_GENSET' && n.swState) ||
-                n.type === 'ARDUINO_UNO' || n.type === 'ARDUINO_MEGA' || n.type === 'ESP32_BOARD' ||
-                n.type.startsWith('PLC_') || n.type === 'S7_1200_PLC'
-            );
-
-            // 3. Evaluate Stop / E-Stop / Overload / Dual NC / Safety Interlocks
-            const eStop = nodes.find(n => n.type === 'E_STOP' && n.swState);
-            const stopBtn = nodes.find(n => n.type === 'BTN_STOP' && n.pressed);
-            const dualNcPressed = nodes.find(n => n.type === 'BTN_DUAL' && n.pressed);
-            const olNode = nodes.find(n => n.type === 'OVERLOAD');
-            const olTripped = olNode && olNode.swState;
-            const safetyCut = Boolean(eStop || stopBtn || olTripped || anyBreakerTripped);
-
-            // Update Safety / Phase / PTC relays
-            nodes.forEach(n => {
-                if (n.type === 'SAFETY_RELAY') n.energized = hasSupply && !eStop;
-                if (n.type === 'PHASE_RELAY') n.energized = hasSupply;
-                if (n.type === 'PTC_RELAY') n.energized = hasSupply && !olTripped;
-                if (n.type === 'SOCKET_16A') n.energized = hasSupply;
-            });
-
-            // 4. Evaluate Contactors & Relays (with True Latching Logic)
-            const startBtns = nodes.filter(n => n.type === 'BTN_START' || n.type === 'BTN_DUAL');
-            const switches = nodes.filter(n => ['SW_0_1', 'LIMIT_SW', 'FLOAT_SW', 'THERMOSTAT', 'PROX_PNP', 'PROX_NPN'].includes(n.type));
-            const sel102 = nodes.find(n => n.type === 'SEL_1_0_2');
-            const sel123 = nodes.find(n => n.type === 'SEL_1_2_3');
-            const atsEoq = nodes.find(n => n.type === 'ATS_EOQ3');
-            const contactors = nodes.filter(n => n.type.startsWith('KM_') || n.type.startsWith('RELAY_'));
-            const prevStates = contactors.map(c => c.energized);
-
-            if (!hasSupply || safetyCut) {
-                contactors.forEach(c => c.energized = false);
-            } else {
-                const gridNode = nodes.find(n => n.type === 'ATS_GRID');
-                const genNode = nodes.find(n => n.type === 'ATS_GEN' || n.type === 'CAT_GENSET');
-
-                // ATS Mode (2-Line or 3-Line)
-                if ((gridNode || genNode || atsEoq) && contactors.length >= 2) {
-                    const gridOk = gridNode ? (gridNode.swState !== false) : (atsEoq ? !atsEoq.swState : true);
-                    const genOk = genNode ? Boolean(genNode.swState) : (atsEoq ? Boolean(atsEoq.swState) : false);
-                    contactors[0].energized = gridOk;
-                    contactors[1].energized = !gridOk && genOk;
-                    if (contactors[2]) contactors[2].energized = !gridOk && !genOk;
-                } else {
-                    contactors.forEach((km, idx) => {
-                        // Check if contactor has a holding/latching wire on 13/14 or AUX 53/54
-                        const hasLatch = wires.some(w =>
-                            (w.fromNode === km.id && ['13', '14', '53', '54'].includes(w.fromPort)) ||
-                            (w.toNode === km.id && ['13', '14', '53', '54'].includes(w.toPort))
-                        );
-
-                        // Check dedicated start button wired to this contactor or general start button
-                        const wiredStart = startBtns.find(b => wires.some(w =>
-                            (w.fromNode === b.id && w.toNode === km.id) || (w.toNode === b.id && w.fromNode === km.id)
-                        ));
-                        const btnPressed = wiredStart ? wiredStart.pressed : (startBtns[idx] ? startBtns[idx].pressed : (startBtns[0] && startBtns[0].pressed));
-                        const swActive = switches.some(s => s.swState);
-
-                        // Selector switch override
-                        let selTrigger = false;
-                        if (sel102) {
-                            if (idx === 0 && sel102.selPos === 1) selTrigger = true;
-                            if (idx === 1 && sel102.selPos === 2) selTrigger = true;
-                            if (sel102.selPos === 0 && !btnPressed && !swActive) km.energized = false;
-                        }
-                        if (sel123) {
-                            if (sel123.selPos === idx) selTrigger = true;
-                        }
-
-                        const triggerActive = Boolean(btnPressed || swActive || selTrigger);
-
-                        // Interlock check for Forward/Reverse (KM1 & KM2)
-                        const isFwdRevPair = contactors.length === 2 && nodes.some(m => m.type === 'MOTOR_SD');
-                        if (triggerActive) {
-                            if (isFwdRevPair && idx === 0 && contactors[1].energized) return;
-                            if (isFwdRevPair && idx === 1 && contactors[0].energized) return;
-                            if (dualNcPressed && isFwdRevPair && idx === 0 && wiredStart !== dualNcPressed) {
-                                km.energized = false;
-                                return;
-                            }
-                            km.energized = true;
-                        } else if (!hasLatch) {
-                            km.energized = false;
-                        }
-                    });
-                }
-            }
-
-            // Update Auxiliary Contact Blocks attached/present with main contactors
-            nodes.forEach(n => {
-                if (['AUX_2', 'AUX_4', 'KM_TIMER'].includes(n.type)) {
-                    n.energized = contactors.some(c => c.energized);
-                }
-            });
-
-            if (contactors.some((c, i) => c.energized !== prevStates[i])) playSoundEffect('clack');
-
-            // 5. Timer Relay & Star-Delta Transition
-            const timerNode = nodes.find(n => n.type === 'TIMER_RELAY');
-            const mainKmOn = contactors.some(c => c.energized);
-            if (timerNode && hasSupply && !safetyCut && mainKmOn) {
-                if (timerNode.timerSec > 0) {
-                    timerNode.timerSec = Math.max(0, +(timerNode.timerSec - 0.3).toFixed(1));
-                    timerNode.timerDone = false;
-                } else {
-                    if (!timerNode.timerDone) playSoundEffect('clack');
-                    timerNode.timerDone = true;
-                }
-            } else if (timerNode) {
-                timerNode.timerSec = timerNode.timerMax || 5.0;
-                timerNode.timerDone = false;
-            }
-
-            // 6. PLC Logic & Ladder Rungs Evaluation
-            const plcNode = nodes.find(n => n.type.startsWith('PLC_') || n.type === 'S7_1200_PLC');
-            const lvlTx = nodes.find(n => n.type === 'TX_LEVEL_420');
-            if (lvlTx) tankLevel = lvlTx.analogVal !== undefined ? lvlTx.analogVal : tankLevel;
-
-            if (plcNode) {
-                const i00 = startBtns.some(b => b.pressed) || switches.some(s => s.swState);
-                const i01 = Boolean(stopBtn || eStop);
-                if (i01) plcAutoLatch = false;
-                else if (i00) plcAutoLatch = true;
-
-                customLadderRungs.forEach(r => {
-                    const evalContact = (addr, type) => {
-                        let state = false;
-                        if (addr === 'I0.0') state = i00;
-                        else if (addr === 'I0.1') state = i01;
-                        else if (addr === 'M0.0') state = plcAutoLatch;
-                        else if (addr.startsWith('IW64<')) state = tankLevel < parseFloat(addr.split('<')[1]);
-                        else if (addr.startsWith('IW64>')) state = tankLevel > parseFloat(addr.split('>')[1]);
-                        return type === 'NC' ? !state : state;
-                    };
-                    r.live = evalContact(r.in1, r.type1) && evalContact(r.in2, r.type2);
-                    if (r.coil === 'M0.0') plcAutoLatch = r.live;
-                    if (r.coil === 'Q0.0') plcNode.q0 = r.live;
-                    if (r.coil === 'Q0.1') plcNode.q1 = r.live;
+            const liveNodes = new Set(sources.map(s => s.id));
+            let changed = true, guard = 0;
+            while (changed && guard++ < 35) {
+                changed = false;
+                wires.forEach(w => {
+                    const n1 = nodes.find(x => x.id === w.fromNode), n2 = nodes.find(x => x.id === w.toNode);
+                    if (!n1 || !n2 || n1.damaged || n2.damaged) return;
+                    if (liveNodes.has(n1.id) && !liveNodes.has(n2.id) && isPassThroughActive(n1, w.fromPort, w.toPort)) { liveNodes.add(n2.id); changed = true; }
+                    else if (liveNodes.has(n2.id) && !liveNodes.has(n1.id) && isPassThroughActive(n2, w.toPort, w.fromPort)) { liveNodes.add(n1.id); changed = true; }
                 });
             }
 
-            // 7. Arduino / ESP32 Live Logic
-            const ardNode = nodes.find(n => ['ARDUINO_UNO', 'ARDUINO_MEGA', 'ESP32_BOARD'].includes(n.type));
-            const servoNode = nodes.find(n => n.type === 'SERVO_MOTOR');
-            const relay5v = nodes.find(n => n.type === 'RELAY_5V');
-            const lcdNode = nodes.find(n => n.type === 'LCD_I2C');
-            const anySensor = nodes.find(n => ['TX_TEMP', 'TX_LEVEL_420', 'POT_CTRL', 'HCSR04', 'DHT22'].includes(n.type));
+            const startBtn = nodes.find(n => n.type === 'BTN_START' && n.pressed);
+            const stopBtn = nodes.find(n => n.type === 'BTN_STOP' && n.pressed);
+            if (startBtn && liveNodes.has(startBtn.id)) plcAutoLatch = true;
+            if (stopBtn) plcAutoLatch = false;
 
-            if (ardNode) {
-                const sVal = anySensor && anySensor.analogVal !== undefined ? anySensor.analogVal : 50;
-                const ltMatch = arduinoCode.match(/val\s*<\s*(\d+)/);
-                const gtMatch = arduinoCode.match(/val\s*>\s*(\d+)/);
-                let active = sVal < 85;
-                if (ltMatch) active = sVal < parseInt(ltMatch[1], 10);
-                else if (gtMatch) active = sVal > parseInt(gtMatch[1], 10);
-                if (startBtns.some(b => b.pressed)) active = true;
+            const faults = [];
+            wires.forEach(w => {
+                const n1 = nodes.find(x => x.id === w.fromNode), n2 = nodes.find(x => x.id === w.toNode);
+                const e = !!(n1 && n2 && !n1.damaged && !n2.damaged && liveNodes.has(n1.id) && liveNodes.has(n2.id));
+                w.energized = e;
+                w.shorted = false;
+                w.overheated = false;
+                w.currentA = 0;
+                if (e && n2 && (n2.type.startsWith('MOTOR_') || n2.type === 'VALVE_PUMP_UNIT' || n2.type === 'PUMP_1P')) {
+                    w.currentA = 14.5;
+                } else if (e && n2 && n2.type === 'HEATER_FAN') {
+                    w.currentA = 9.0;
+                } else if (e) {
+                    w.currentA = 0.4;
+                }
+                const limit = w.ampLimit || WIRE_AMPACITY[w.gauge || '1.5'] || 16;
+                if (e && w.currentA > limit) {
+                    w.overheated = true;
+                    faults.push(`ارتفاع حرارة السلك (${w.gauge || '1.5'}mm²، الحد ${limit}A) بمرور ${w.currentA.toFixed(1)}A!`);
+                }
+            });
 
-                ardNode.d7 = active;
-                if (relay5v) relay5v.energized = active;
-                if (servoNode) servoNode.servoOn = active;
-                if (lcdNode) lcdNode.lcdText = `V:${sVal} ${active ? 'ACT:ON' : 'IDLE'}`;
-            }
-
-            // 8. Motors, Pumps, Terminal Box & Thermal Current Physics
-            const vfdNode = nodes.find(n => n.type === 'VFD_400V');
-            const softNode = nodes.find(n => n.type === 'SOFT_STARTER');
-            const termBox = nodes.find(n => n.type === 'MOTOR_TERMINAL_BOX');
-            const linkMode = termBox ? (termBox.linkMode || 'STAR') : 'STAR';
-
-            if (vfdNode) vfdNode.running = hasSupply && !safetyCut && (mainKmOn || startBtns.some(b => b.pressed) || switches.some(s => s.swState));
-            if (softNode) softNode.running = hasSupply && !safetyCut && (mainKmOn || startBtns.some(b => b.pressed));
-
-            const powerActive = hasSupply && !safetyCut && (mainKmOn || (plcNode && plcNode.q0) || (relay5v && relay5v.energized) || (vfdNode && vfdNode.running) || (softNode && softNode.running));
-            const openCircuitFault = termBox && linkMode === 'OPEN' && powerActive;
-
+            let anyMotorRun = false, anyBuzzerOn = false;
             nodes.forEach(n => {
-                if (['MOTOR_SD', 'MOTOR_PTC', 'MOTOR_DC24', 'VALVE_PUMP_UNIT', 'PUMP_1P'].includes(n.type)) {
-                    n.running = powerActive && !openCircuitFault;
-                    if (n.type === 'MOTOR_SD') {
-                        if (contactors.length >= 3 && timerNode) {
-                            n.sdMode = timerNode.timerDone ? 'DELTA Δ' : 'STAR Y';
-                        } else if (contactors.length === 2) {
-                            n.sdMode = contactors[1].energized ? 'REV' : 'FWD';
-                        } else {
-                            n.sdMode = linkMode === 'DELTA' ? 'DELTA Δ' : 'STAR Y';
-                        }
+                if (n.damaged) { n.energized = false; n.running = false; return; }
+                const isLive = liveNodes.has(n.id);
+                const prevEn = n.energized;
+
+                if (n.type.startsWith('KM_') || n.type.startsWith('RELAY_') || n.type === 'AUX_2' || n.type === 'AUX_4' || n.type === 'KM_TIMER' || n.type === 'AUX_MCB') {
+                    n.energized = isLive || plcAutoLatch;
+                } else if (n.type === 'TIMER_RELAY') {
+                    n.energized = isLive || plcAutoLatch;
+                    if (n.energized) {
+                        n.timerSec = Math.max(0, (n.timerSec !== undefined ? n.timerSec : (n.timerMax || 5)) - 0.22);
+                        if (n.timerSec <= 0) n.timerDone = true;
+                    } else { n.timerSec = n.timerMax || 5.0; n.timerDone = false; }
+                } else if (n.type.startsWith('PLC_') || n.type === 'S7_1200_PLC') {
+                    const i00Wired = wires.some(w => (w.toNode === n.id && w.toPort === 'I0.0') || (w.fromNode === n.id && w.fromPort === 'I0.0'));
+                    n.q0 = isLive && (i00Wired ? plcAutoLatch : (tankLevel < 88));
+                    n.q1 = isLive && (tankLevel > 85);
+                } else if (n.type.startsWith('ARDUINO_') || n.type === 'ESP32_BOARD') {
+                    const s = nodes.find(x => ['HCSR04', 'DHT22', 'POT_CTRL'].includes(x.type));
+                    const val = s ? (s.analogVal !== undefined ? s.analogVal : 50) : 50;
+                    n.d7 = isLive && (val < 85);
+                    n.servoOn = !!n.d7;
+                } else if (n.type === 'RELAY_5V') {
+                    const ard = nodes.find(x => x.type.startsWith('ARDUINO_') || x.type === 'ESP32_BOARD');
+                    n.energized = !!(ard && ard.d7);
+                } else if (n.type === 'SERVO_MOTOR' || n.type === 'LCD_I2C') {
+                    const ard = nodes.find(x => x.type.startsWith('ARDUINO_') || x.type === 'ESP32_BOARD');
+                    n.servoOn = !!(ard && ard.servoOn);
+                    if (n.type === 'LCD_I2C') n.lcdText = ard && ard.d7 ? 'PUMP ON' : 'VALVE OK';
+                } else if (n.type.startsWith('MOTOR_') || n.type === 'VALVE_PUMP_UNIT' || n.type === 'PUMP_1P') {
+                    n.running = isLive || plcAutoLatch;
+                    if (n.running) anyMotorRun = true;
+                } else if (n.type === 'VFD_400V' || n.type === 'SOFT_STARTER') {
+                    n.running = isLive || plcAutoLatch;
+                    if (n.running) anyMotorRun = true;
+                } else if (n.type === 'BUZZER' || n.type === 'SIREN') {
+                    n.energized = isLive || (tankLevel >= 92 || sewageLevel >= 85);
+                    if (n.energized) anyBuzzerOn = true;
+                } else {
+                    n.energized = isLive;
+                }
+
+                if (n.energized && !prevEn && (n.type.startsWith('KM_') || n.type.startsWith('RELAY_'))) {
+                    playSoundEffect('clack');
+                }
+            });
+
+            /* Update Production Line Physics */
+            const plcNode = nodes.find(n => n.type.startsWith('PLC_') || n.type === 'S7_1200_PLC');
+            const lineActive = anyMotorRun || (plcNode && plcNode.q0) || plcAutoLatch;
+            if (lineActive) {
+                if (productionLine.fillingActive) {
+                    productionLine.conveyorRunning = false;
+                    productionLine.hopperLevel = Math.max(5, productionLine.hopperLevel - 2.2);
+                    productionLine.capStroke = Math.min(100, productionLine.capStroke + 18);
+                    if (productionLine.capStroke >= 100) {
+                        productionLine.fillingActive = false;
+                        productionLine.cappingActive = true;
+                        productionLine.capStroke = 0;
+                    }
+                } else if (productionLine.cappingActive) {
+                    productionLine.conveyorRunning = false;
+                    productionLine.capStroke += 25;
+                    if (productionLine.capStroke >= 100) {
+                        productionLine.cappingActive = false;
+                        productionLine.s2Detected = true;
+                        productionLine.prodCount += 1;
+                        productionLine.capStroke = 0;
+                    }
+                } else {
+                    productionLine.conveyorRunning = true;
+                    productionLine.s2Detected = false;
+                    productionLine.beltOffset = (productionLine.beltOffset + 12) % 120;
+                    productionLine.s1Detected = productionLine.beltOffset >= 45 && productionLine.beltOffset <= 65;
+                    if (productionLine.s1Detected && productionLine.hopperLevel > 8) {
+                        productionLine.fillingActive = true;
+                        productionLine.conveyorRunning = false;
                     }
                 }
-                if (['LAMP_GREEN', 'LED_220', 'HEATER_FAN'].includes(n.type)) n.energized = powerActive;
-                if (n.type === 'TOWER_2' || n.type === 'TOWER_3') {
-                    n.energized = powerActive;
-                    n.faultLit = safetyCut || openCircuitFault;
-                }
-                if (n.type === 'LAMP_RED' || n.type === 'BUZZER' || n.type === 'SIREN') {
-                    n.energized = safetyCut || (!powerActive && hasSupply && n.type === 'LAMP_RED');
-                }
-            });
-
-            if (nodes.some(n => (n.type === 'BUZZER' || n.type === 'SIREN') && n.energized)) {
-                buzzerTick++;
-                if (buzzerTick % 3 === 0) playSoundEffect('buzzer');
+            } else {
+                productionLine.conveyorRunning = false;
+                productionLine.fillingActive = false;
+                productionLine.cappingActive = false;
             }
 
-            // Calculate Current (A), Energy (kWh), Running Hours & Wire Overheating
-            const deltaFactor = (linkMode === 'DELTA' || (timerNode && timerNode.timerDone)) ? 1.45 : 1.0;
-            const currentAmps = (powerActive && !openCircuitFault) ? +((14.2 + (tankLevel * 0.11)) * deltaFactor).toFixed(1) : 0.0;
-
-            if (powerActive && !openCircuitFault) {
-                totalRunningHours += 0.3 / 3600;
-                const kw = (1.732 * 400 * currentAmps * 0.85) / 1000;
-                totalEnergyKwh += kw * (0.3 / 3600);
+            if (anyMotorRun) {
+                tankLevel = Math.min(100, tankLevel + 0.65);
+                totalRunningHours = +(totalRunningHours + 0.02).toFixed(1);
+                totalEnergyKwh = +(totalEnergyKwh + 0.05).toFixed(2);
+            } else if (outletOpen) {
+                tankLevel = Math.max(0, tankLevel - 0.35);
             }
 
-            let wireOverheatDetected = false;
-            wires.forEach(w => {
-                const n1 = nodes.find(n => n.id === w.fromNode);
-                const isSupplyWire = n1 && ['SUPPLY_3P', 'ATS_GRID', 'ATS_GEN', 'CAT_GENSET', 'MCB_3P', 'MCB_1P'].includes(n1.type) && hasSupply;
-                w.live = powerActive || isSupplyWire;
-                w.overheated = powerActive && currentAmps > (w.ampLimit || 16);
-                if (w.overheated) wireOverheatDetected = true;
-            });
+            activeSewagePumps = 0;
+            if (sewageLevel >= 75) activeSewagePumps = 2; else if (sewageLevel >= 55) activeSewagePumps = 1;
+            sewageLevel = Math.min(100, Math.max(10, sewageLevel + 0.45 - activeSewagePumps * 0.75));
 
-            if (wireOverheatDetected) {
-                showFault(`🔥 تحذير حراري: التيار (${currentAmps}A) يتجاوز قدرة تحمل مقطع السلك! اختر مقطعاً أكبر (mm²).`);
-            }
-
-            // Thermal Overload Auto-Trip Protection
-            if (olNode && !olNode.swState && powerActive && currentAmps > (olNode.tripAmp || 25)) {
-                olNode.swState = true;
-                playSoundEffect('trip');
-                showFault(`⚡ فصل الأوفرلود الحراري (${olNode.tag})! التيار (${currentAmps}A) تجاوز الحد (${olNode.tripAmp || 25}A).`);
-            }
-
-            // Update All Live Meters
-            const selVa = nodes.find(n => n.type === 'SEL_VA');
-            const hzVal = vfdNode && vfdNode.running ? (vfdNode.vfdHz || 50).toFixed(1) + 'Hz' : (hasSupply ? '50.0Hz' : '0.0Hz');
             nodes.forEach(n => {
-                if (n.type === 'VOLTMETER') {
-                    if (!hasSupply || (selVa && selVa.selPos === 3)) n.voltVal = '0 V';
-                    else n.voltVal = (397 + Math.floor(Math.random() * 4)) + ' V';
+                if (n.type === 'VOLTMETER') n.voltVal = anyMotorRun || liveNodes.size > 0 ? '400 V' : '0 V';
+                if (n.type === 'AMMETER' || n.type === 'MULTIMETER') {
+                    const aStr = anyMotorRun ? '14.5 A' : '0.0 A';
+                    n.ampVal = aStr; n.reading = aStr;
                 }
-                if (n.type === 'AMMETER') n.ampVal = currentAmps.toFixed(1) + ' A';
-                if (n.type === 'MULTIMETER') n.reading = currentAmps.toFixed(2) + ' A';
-                if (n.type === 'FREQ_METER') n.freqVal = hzVal;
+                if (n.type === 'FREQ_METER') {
+                    const vfd = nodes.find(x => x.type === 'VFD_400V');
+                    n.freqVal = anyMotorRun ? ((vfd && vfd.vfdHz) || 50).toFixed(1) + 'Hz' : '0.0Hz';
+                }
                 if (n.type === 'HOUR_METER') n.hoursVal = totalRunningHours.toFixed(1).padStart(7, '0') + 'h';
                 if (n.type === 'KWH_METER') n.kwhVal = totalEnergyKwh.toFixed(2) + ' kWh';
             });
 
-            // 9. Process Tank & Sewage Station Update
-            const pumpRunning = nodes.some(n => (n.type === 'PUMP_1P' || n.type === 'VALVE_PUMP_UNIT') && n.running);
-            if (pumpRunning) tankLevel = Math.min(100, tankLevel + 1.8);
-            if (outletOpen) tankLevel = Math.max(0, tankLevel - 0.7);
-            if (lvlTx) lvlTx.analogVal = Math.round(tankLevel);
+            if (anyBuzzerOn && ++buzzerTick % 4 === 0) playSoundEffect('buzzer');
 
-            sewageLevel = Math.min(100, sewageLevel + 1.1);
-            activeSewagePumps = sewageLevel >= 88 ? 4 : (sewageLevel >= 76 ? 3 : (sewageLevel >= 62 ? 2 : (sewageLevel >= 45 ? 1 : 0)));
-            if (activeSewagePumps > 0) sewageLevel = Math.max(20, sewageLevel - activeSewagePumps * 0.65);
-
-            // 10. Scope History
-            scopeHistory.push(currentAmps);
+            scopePhaseTick += anyMotorRun ? 0.45 : 0.05;
+            const waveVal = anyMotorRun ? Math.round(50 + 42 * Math.sin(scopePhaseTick)) : (liveNodes.size > 0 ? 18 : 0);
+            scopeHistory.push(waveVal);
             if (scopeHistory.length > 40) scopeHistory.shift();
-            scopePhaseTick += 0.45;
+
+            if (activeChallengeGoal === 'PUMP_RUN' && anyMotorRun) {
+                activeChallengeGoal = null;
+                showProbeReading('أحسنت! نجح التحدي وتم تشغيل المضخة/المحرك بنجاح!');
+            }
+
+            const toast = document.getElementById('faultToast');
+            if (faults.length) { toast.innerHTML = '<b>تحذير أحمال وحرارة:</b><br>' + faults.join('<br>'); toast.style.display = 'block'; }
+            else toast.style.display = 'none';
 
             renderAllNodes();
-            if (document.getElementById('hmiModal').classList.contains('open')) renderHmiGrid();
-            if (document.getElementById('bottomDock').classList.contains('open')) {
-                const title = document.getElementById('dockTitle').textContent;
-                if (title.includes('راسم')) renderOscilloscope();
-                if (title.includes('الخزان')) renderProcessTank();
-                if (title.includes('PLC')) renderPlcLadder();
-                if (title.includes('الأردوينو')) renderArduinoIde();
-            }
-        }
-
-        /* =========================================================
-           5. HMI PANEL DOOR OVERLAY
-           ========================================================= */
-        function openHmiDoor() {
-            renderHmiGrid();
-            document.getElementById('hmiModal').classList.add('open');
-        }
-        function closeHmiDoor() { document.getElementById('hmiModal').classList.remove('open'); }
-
-        function renderHmiGrid() {
-            const grid = document.getElementById('hmiGridContent');
-            const hmiNodes = nodes.filter(n => ['BTN_START', 'BTN_STOP', 'BTN_DUAL', 'E_STOP', 'SW_0_1', 'SEL_1_0_2', 'SEL_1_2_3', 'LAMP_GREEN', 'LAMP_RED', 'VOLTMETER', 'AMMETER', 'FREQ_METER', 'KWH_METER', 'ATS_GRID', 'ATS_GEN', 'CAT_GENSET', 'ATS_EOQ3', 'MCB_3P', 'MPCB'].includes(n.type));
-            if (!hmiNodes.length) {
-                grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:24px;">لا توجد أزرار أو مصابيح أو عدادات في اللوحة الحالية. أضف أزرار تشغيل أو مصابيح أو عدادات لعرضها على باب الخزانة.</div>`;
-                return;
-            }
-            grid.innerHTML = hmiNodes.map(n => {
-                if (['BTN_START', 'BTN_STOP', 'BTN_DUAL'].includes(n.type)) {
-                    const bg = n.type === 'BTN_STOP' ? '#ef4444' : (n.type === 'BTN_DUAL' ? '#0ea5e9' : '#22c55e');
-                    return `<div class="hmi-item"><span class="yellow-tag">${escapeHtml(n.tag)}</span><button style="width:52px;height:52px;border-radius:50%;background:${bg};border:4px solid #cbd5e1;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.6);" onpointerdown="pressButton(event,'${n.id}',true)"></button><span style="font-size:0.7rem;color:#cbd5e1;">${n.type === 'BTN_STOP' ? 'إيقاف STOP' : 'تشغيل START'}</span></div>`;
-                }
-                if (n.type === 'E_STOP') {
-                    return `<div class="hmi-item"><span class="yellow-tag">${escapeHtml(n.tag)}</span><button style="width:54px;height:54px;border-radius:50%;background:#dc2626;border:4px solid #facc15;color:#fff;font-weight:900;font-size:0.65rem;cursor:pointer;" onclick="toggleSwitchState('${n.id}')">${n.swState ? 'مقفول' : 'طوارئ'}</button><span style="font-size:0.7rem;color:#facc15;">E-STOP</span></div>`;
-                }
-                if (['MCB_3P', 'MPCB'].includes(n.type)) {
-                    return `<div class="hmi-item"><span class="yellow-tag">${escapeHtml(n.tag)}</span><button class="t-btn" style="background:${n.tripped ? '#ef4444' : '#10b981'};color:#fff;border:none;" onclick="toggleBreaker('${n.id}')">${n.tripped ? 'TRIPPED (OFF)' : 'CLOSED (ON)'}</button><span style="font-size:0.7rem;color:#cbd5e1;">قاطع رئيسي</span></div>`;
-                }
-                if (['SW_0_1', 'ATS_GRID', 'ATS_GEN', 'CAT_GENSET', 'ATS_EOQ3'].includes(n.type)) {
-                    return `<div class="hmi-item"><span class="yellow-tag">${escapeHtml(n.tag)}</span><button class="t-btn" style="background:${n.swState ? '#10b981' : '#334155'};" onclick="toggleSwitchState('${n.id}')">${n.swState ? 'ON / 1' : 'OFF / 0'}</button><span style="font-size:0.7rem;color:#cbd5e1;">مفتاح تحويل</span></div>`;
-                }
-                if (['SEL_1_0_2', 'SEL_1_2_3'].includes(n.type)) {
-                    return `<div class="hmi-item"><span class="yellow-tag">${escapeHtml(n.tag)}</span><button class="t-btn" style="background:#0284c7;" onclick="cycleSelector('${n.id}',3)">POS: ${n.selPos || 0}</button><span style="font-size:0.7rem;color:#cbd5e1;">مفتاح اختيار</span></div>`;
-                }
-                if (n.type === 'LAMP_GREEN' || n.type === 'LAMP_RED') {
-                    const lit = n.energized;
-                    const col = n.type === 'LAMP_GREEN' ? (lit ? '#22c55e' : '#14532d') : (lit ? '#ef4444' : '#7f1d1d');
-                    return `<div class="hmi-item"><span class="yellow-tag">${escapeHtml(n.tag)}</span><div style="width:44px;height:44px;border-radius:50%;background:${col};border:3px solid #94a3b8;box-shadow:${lit ? '0 0 18px ' + col : 'none'};"></div><span style="font-size:0.7rem;color:#cbd5e1;">${n.type === 'LAMP_GREEN' ? 'تشغيل' : 'عطل / توقف'}</span></div>`;
-                }
-                const meterTxt = n.voltVal || n.ampVal || n.freqVal || n.kwhVal || '0';
-                return `<div class="hmi-item"><span class="yellow-tag">${escapeHtml(n.tag)}</span><div style="background:#020617;border:1px solid #38bdf8;border-radius:6px;padding:8px 12px;font-family:monospace;font-size:0.95rem;font-weight:bold;color:#38bdf8;">${escapeHtml(meterTxt)}</div><span style="font-size:0.7rem;color:#cbd5e1;">عداد قياس</span></div>`;
-            }).join('');
-        }
-
-        /* =========================================================
-           6. DIAGNOSTICS, AI PRESETS, TROUBLESHOOTING & PRINT REPORT
-           ========================================================= */
-        function showFault(msg) {
-            const t = document.getElementById('faultToast');
-            t.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:start;gap:8px;"><div>${msg}</div><button onclick="document.getElementById('faultToast').style.display='none'" style="background:none;border:none;color:#fca5a5;font-weight:bold;cursor:pointer;">✕</button></div>`;
-            t.style.display = 'block';
+            saveToLocalStorage();
+            if (document.getElementById('bottomDock').classList.contains('open')) refreshActiveDock();
         }
 
         function runFaultDiagnostics() {
-            if (!nodes.length) { showFault('⚠️ اللوحة فارغة! أضف عناصر كهربائية أو اختر دائرة جاهزة من الذكاء الاصطناعي.'); return; }
             const issues = [];
-            if (!nodes.some(n => ['SUPPLY_3P', 'ATS_GRID', 'CAT_GENSET', 'ARDUINO_UNO', 'ARDUINO_MEGA', 'ESP32_BOARD', 'S7_1200_PLC'].includes(n.type) || n.type.startsWith('PLC_'))) {
-                issues.push('• لا يوجد مصدر تغذية رئيسي (3~ 400V / 24V DC أو مولدة CAT) في الدائرة.');
-            }
-            if (nodes.some(n => n.type.startsWith('MOTOR_')) && !nodes.some(n => ['OVERLOAD', 'MPCB'].includes(n.type))) {
-                issues.push('• تحذير هندسي: يوجد محرك كهربائي بدون حماية حرارية (Thermal Overload أو MPCB).');
-            }
-            if (nodes.some(n => ['MCB_3P', 'MCB_1P', 'MPCB'].includes(n.type) && n.tripped)) {
-                issues.push('• يوجد قاطع كهربائي في حالة فصل (TRIPPED). انقر على القاطع لإعادة توصيله.');
-            }
-            const tBox = nodes.find(n => n.type === 'MOTOR_TERMINAL_BOX');
-            if (tBox && tBox.linkMode === 'OPEN') {
-                issues.push('• روزتة المحرك (Motor Terminal Box) في وضع OPEN بدون جسور نحاسية Star أو Delta!');
-            }
-            if (!wires.length) issues.push('• لم يتم توصيل أي أسلاك! اضغط "توصيل تلقائي" أو انقر على البراغي النحاسية للتوصيل.');
-
-            if (issues.length) showFault(`<strong>تقرير الفحص الهندسي:</strong><br>${issues.join('<br>')}`);
-            else {
-                const t = document.getElementById('faultToast');
-                t.style.background = 'rgba(6, 78, 59, 0.97)'; t.style.borderColor = '#10b981'; t.style.color = '#d1fae5';
-                t.innerHTML = '✅ <strong>الدائرة سليمة ومطابقة للمواصفات القياسية IEC!</strong> جميع الحمايات والأسلاك جاهزة للتشغيل.';
-                t.style.display = 'block';
-                setTimeout(() => { t.style.display = 'none'; t.style.background = ''; t.style.borderColor = ''; t.style.color = ''; }, 4000);
-            }
+            if (!nodes.some(n => ['SUPPLY_3P', 'CAT_GENSET', 'ATS_GRID', 'ATS_GEN'].includes(n.type))) issues.push('لا يوجد مصدر تغذية (3 فاز / مولدة / شبكة) على اللوحة.');
+            if (!wires.length) issues.push('لا توجد أسلاك توصيل بين العناصر بعد.');
+            nodes.forEach(n => { if (n.tripped) issues.push(`القاطع ${n.tag} في وضع فصل (Tripped).`); if (n.damaged) issues.push(`العنصر ${n.tag} متضرر حرارياً.`); });
+            const toast = document.getElementById('faultToast');
+            toast.innerHTML = issues.length ? '<b>نتيجة الفحص الهندسي:</b><br>• ' + issues.join('<br>• ') : '<b style="color:#86efac;">الفحص سليم 100%:</b> الدائرة متماسكة ولا توجد أخطاء توصيل.';
+            toast.style.display = 'block';
         }
 
         function clearWorkspace() {
+            if (!nodes.length && !wires.length) return;
+            if (!confirm('هل تريد مسح جميع العناصر والأسلاك من اللوحة؟')) return;
             stopSimulation(); saveHistory();
-            nodes = []; wires = []; nodeSeq = 0; selectedNodeId = null; selectedWireId = null; activeChallengeGoal = null;
+            nodes = []; wires = []; selectedNodeId = null; selectedWireId = null;
             document.getElementById('propBar').classList.remove('open');
-            document.getElementById('faultToast').style.display = 'none';
             renderAllNodes(); saveToLocalStorage();
         }
-
-        function buildPresetCircuit(kind) {
-            stopSimulation(); saveHistory();
-            nodes = []; wires = []; nodeSeq = 0; selectedNodeId = null; selectedWireId = null;
-            document.getElementById('propBar').classList.remove('open');
-            document.getElementById('faultToast').style.display = 'none';
-            const addW = (n1, p1, n2, p2, col, g = '2.5') => {
-                wires.push({ id: 'w_' + Date.now() + Math.random(), fromNode: n1.id, fromPort: p1, toNode: n2.id, toPort: p2, color: col, gauge: g, ampLimit: WIRE_AMPACITY[g] || 25 });
-            };
-
-            if (kind === 'ats3') {
-                const g1 = addComponent('ATS_GRID', 30, 50, 'الوطنية');
-                const g2 = addComponent('CAT_GENSET', 155, 42, 'مولدة CAT');
-                const eoq = addComponent('ATS_EOQ3', 325, 48, '-ATS1');
-                const k1 = addComponent('KM_3P_38A', 30, 190, '-KM1');
-                const k2 = addComponent('KM_3P_38A', 165, 190, '-KM2');
-                const k3 = addComponent('KM_3P_38A', 300, 190, '-KM3');
-                const l1 = addComponent('LAMP_GREEN', 45, 320, '-H1');
-                const l2 = addComponent('LAMP_RED', 145, 320, '-H2');
-                addW(g1, 'L', k1, 'L1', '#ef4444', '6.0');
-                addW(g2, 'L1', k2, 'L1', '#eab308', '6.0');
-                addW(eoq, '2', k3, 'L1', '#3b82f6', '6.0');
-                addW(k1, 'T1', l1, 'X1', '#10b981', '1.5');
-                addW(k2, 'T1', l2, 'X1', '#ef4444', '1.5');
-            } else if (kind === 'ats') {
-                const g = addComponent('ATS_GRID', 40, 55, 'GRID');
-                const gen = addComponent('ATS_GEN', 180, 55, 'GEN');
-                const km1 = addComponent('KM_3P_38A', 40, 190, '-KM1');
-                const km2 = addComponent('KM_3P_38A', 180, 190, '-KM2');
-                const l1 = addComponent('LAMP_GREEN', 55, 325, '-H1');
-                const l2 = addComponent('LAMP_RED', 195, 325, '-H2');
-                addW(g, 'L', km1, 'L1', '#ef4444', '6.0'); addW(g, 'N', km1, 'A2', '#38bdf8', '2.5');
-                addW(gen, 'L', km2, 'L1', '#eab308', '6.0'); addW(gen, 'N', km2, 'A2', '#38bdf8', '2.5');
-                addW(km1, 'T1', l1, 'X1', '#10b981', '1.5'); addW(km2, 'T1', l2, 'X1', '#ef4444', '1.5');
-            } else if (kind === 'stardelta') {
-                const sup = addComponent('SUPPLY_3P', 35, 50, '-G1');
-                const mcb = addComponent('MCB_3P', 165, 55, '-Q1');
-                const kmMain = addComponent('KM_3P_38A', 35, 190, '-KM1');
-                const kmStar = addComponent('KM_3P_38A', 165, 190, '-KM2');
-                const kmDelta = addComponent('KM_3P_38A', 295, 190, '-KM3');
-                const tmr = addComponent('TIMER_RELAY', 310, 58, '-KT1');
-                const mot = addComponent('MOTOR_SD', 95, 330, '-M1');
-                const tBox = addComponent('MOTOR_TERMINAL_BOX', 235, 326, '-X1');
-                const s1 = addComponent('BTN_START', 425, 185, '-S1');
-                addW(sup, 'L1', mcb, '1', '#ef4444', '6.0'); addW(sup, 'L2', mcb, '3', '#eab308', '6.0'); addW(sup, 'L3', mcb, '5', '#3b82f6', '6.0'); addW(sup, 'N', mcb, 'N1', '#38bdf8', '4.0');
-                addW(mcb, '2', kmMain, 'L1', '#ef4444', '4.0'); addW(mcb, '4', kmMain, 'L2', '#eab308', '4.0'); addW(mcb, '6', kmMain, 'L3', '#3b82f6', '4.0');
-                addW(kmMain, 'T1', mot, 'U1', '#ef4444', '4.0'); addW(kmMain, 'T2', mot, 'V1', '#eab308', '4.0'); addW(kmMain, 'T3', mot, 'W1', '#3b82f6', '4.0');
-                addW(mot, 'W2', tBox, 'W2', '#ef4444', '4.0'); addW(mot, 'U2', tBox, 'U2', '#eab308', '4.0'); addW(mot, 'V2', tBox, 'V2', '#3b82f6', '4.0');
-                addW(s1, '4', kmMain, 'A1', '#10b981', '1.5'); addW(s1, '3', kmMain, '13', '#10b981', '1.5'); addW(s1, '4', kmMain, '14', '#10b981', '1.5');
-                addW(s1, '4', tmr, 'A1', '#10b981', '1.5'); addW(kmMain, 'A2', mcb, 'N2', '#38bdf8', '1.5');
-            } else if (kind === 'rev') {
-                const sup = addComponent('SUPPLY_3P', 40, 55, '-G1');
-                const km1 = addComponent('KM_3P_38A', 40, 190, '-KM1');
-                const km2 = addComponent('KM_3P_38A', 175, 190, '-KM2');
-                const mot = addComponent('MOTOR_SD', 105, 335, '-M1');
-                const sFwd = addComponent('BTN_START', 320, 60, '-SFWD');
-                const sRev = addComponent('BTN_START', 320, 180, '-SREV');
-                const sStop = addComponent('BTN_STOP', 320, 300, '-S0');
-                addW(sup, 'L1', km1, 'L1', '#ef4444', '4.0'); addW(sup, 'L2', km1, 'L2', '#eab308', '4.0'); addW(sup, 'L3', km1, 'L3', '#3b82f6', '4.0');
-                addW(sup, 'L3', km2, 'L1', '#3b82f6', '4.0'); addW(sup, 'L2', km2, 'L2', '#eab308', '4.0'); addW(sup, 'L1', km2, 'L3', '#ef4444', '4.0');
-                addW(km1, 'T1', mot, 'U1', '#ef4444', '4.0'); addW(km2, 'T1', mot, 'U1', '#3b82f6', '4.0');
-                addW(sFwd, '4', km1, 'A1', '#10b981', '1.5'); addW(sFwd, '3', km1, '13', '#10b981', '1.5'); addW(sFwd, '4', km1, '14', '#10b981', '1.5');
-                addW(sRev, '4', km2, 'A1', '#eab308', '1.5'); addW(sRev, '3', km2, '13', '#eab308', '1.5'); addW(sRev, '4', km2, '14', '#eab308', '1.5');
-                addW(sStop, '2', km1, 'A2', '#38bdf8', '1.5');
-            } else if (kind === 'dol') {
-                const sup = addComponent('SUPPLY_3P', 35, 50, '-G1');
-                const mcb = addComponent('MCB_3P', 165, 55, '-Q1');
-                const km = addComponent('KM_3P_38A', 35, 190, '-KM1');
-                const ol = addComponent('OVERLOAD', 175, 195, '-F1');
-                const mot = addComponent('MOTOR_SD', 95, 330, '-M1');
-                const amp = addComponent('AMMETER', 295, 60, '-P1');
-                const s0 = addComponent('BTN_STOP', 300, 165, '-S0');
-                const s1 = addComponent('BTN_START', 300, 285, '-S1');
-                addW(sup, 'L1', mcb, '1', '#ef4444', '4.0'); addW(sup, 'L2', mcb, '3', '#eab308', '4.0'); addW(sup, 'L3', mcb, '5', '#3b82f6', '4.0'); addW(sup, 'N', mcb, 'N1', '#38bdf8', '4.0');
-                addW(mcb, '2', km, 'L1', '#ef4444', '4.0'); addW(mcb, '4', km, 'L2', '#eab308', '4.0'); addW(mcb, '6', km, 'L3', '#3b82f6', '4.0');
-                addW(km, 'T1', ol, 'T1', '#ef4444', '4.0'); addW(km, 'T2', ol, 'T2', '#eab308', '4.0'); addW(km, 'T3', ol, 'T3', '#3b82f6', '4.0');
-                addW(ol, 'T1', mot, 'U1', '#ef4444', '4.0'); addW(ol, 'T2', mot, 'V1', '#eab308', '4.0'); addW(ol, 'T3', mot, 'W1', '#3b82f6', '4.0');
-                addW(s0, '2', s1, '3', '#10b981', '1.5');
-                addW(s1, '4', km, 'A1', '#10b981', '1.5');
-                addW(s1, '3', km, '13', '#10b981', '1.5');
-                addW(s1, '4', km, '14', '#10b981', '1.5');
-                addW(km, 'A2', mcb, 'N2', '#38bdf8', '1.5');
-                addW(ol, '95', amp, 'S1', '#eab308', '1.5');
-            } else if (kind === 'vfd') {
-                const sup = addComponent('SUPPLY_3P', 40, 55, '-G1');
-                const vfd = addComponent('VFD_400V', 40, 190, '-U1');
-                const mot = addComponent('MOTOR_SD', 40, 330, '-M1');
-                const sw = addComponent('SW_0_1', 185, 190, '-S1');
-                addW(sup, 'L1', vfd, 'L1', '#ef4444', '4.0'); addW(sup, 'L2', vfd, 'L2', '#eab308', '4.0');
-                addW(vfd, 'U', mot, 'U1', '#ef4444', '4.0'); addW(vfd, 'V', mot, 'V1', '#eab308', '4.0'); addW(vfd, 'W', mot, 'W1', '#3b82f6', '4.0');
-                addW(sw, '2', vfd, 'RUN', '#10b981', '1.5');
-            } else if (kind === 'plc') {
-                const plc = addComponent('S7_1200_PLC', 110, 175, '-PLC1');
-                const tx = addComponent('TX_LEVEL_420', 320, 45, '-LT1');
-                const s1 = addComponent('BTN_START', 35, 45, '-S1');
-                const p1 = addComponent('PUMP_1P', 150, 340, '-P1');
-                addW(s1, '4', plc, 'I0.0', '#10b981', '1.5');
-                addW(tx, 'OUT', plc, 'IW64', '#eab308', '1.5');
-                addW(plc, 'Q0.0', p1, 'L', '#ef4444', '2.5');
-            } else if (kind === 'arduino') {
-                const uno = addComponent('ARDUINO_UNO', 40, 180, '-ARD1');
-                const temp = addComponent('TX_TEMP', 210, 40, '-TT1');
-                const rel = addComponent('RELAY_5V', 215, 185, '-K1');
-                const srv = addComponent('SERVO_MOTOR', 40, 320, '-M1');
-                const lcd = addComponent('LCD_I2C', 175, 320, '-LCD1');
-                addW(temp, 'OUT', uno, 'A0', '#eab308', '1.5');
-                addW(uno, 'D7', rel, 'IN', '#ef4444', '1.5');
-                addW(uno, 'D9', srv, 'PWM', '#38bdf8', '1.5');
-                addW(uno, '5V', lcd, 'VCC', '#10b981', '1.5');
+        /* =========================================================
+           6. PRODUCTION LINE BUILDER, PLC PROGRAMMING & AI GENERATOR
+           جميع الحقوق محفوظة لدى المهندس منتظر عون
+           ========================================================= */
+        function applyProductionPreset(presetKey) {
+            saveHistory();
+            if (presetKey === 'FILL_CAP_PLC') {
+                productionLine = {
+                    ...productionLine,
+                    name: 'خط تعبئة وتغطية العبوات (PLC S7-1200)',
+                    hasPlc: true,
+                    plcType: 'S7_1200_PLC',
+                    prodCount: 0,
+                    hopperLevel: 88,
+                    aiExplanation: 'خط إنتاج متكامل بـ PLC: يستشعر الحساس (S1) وصول العبوة فيوقف السير (M1) ويفتح صمام التعبئة (FILL) ثم يفعّل وحدة التغطية (CAP) ويزيد عداد الإنتاج (PROD).'
+                };
+                if (!nodes.some(n => n.type === 'S7_1200_PLC' || n.type.startsWith('PLC_'))) {
+                    addComponent('SUPPLY_3P', 60, 70, '-G1');
+                    addComponent('MCB_3P', 190, 70, '-Q1');
+                    addComponent('S7_1200_PLC', 320, 70, '-PLC1');
+                    addComponent('KM_3P_12A', 510, 70, '-KM1');
+                    addComponent('MOTOR_SD', 650, 70, '-M1');
+                    smartAutoWireBoard();
+                }
+            } else if (presetKey === 'CONVEYOR_NO_PLC') {
+                productionLine = {
+                    ...productionLine,
+                    name: 'خط سير ناقل وتعبئة كلاسيك كنترول (بدون PLC)',
+                    hasPlc: false,
+                    prodCount: 0,
+                    hopperLevel: 82,
+                    aiExplanation: 'خط إنتاج بدون PLC: يعتمد على زر التشغيل (S1)، مرحل الإمساك الذاتي (KM1)، والمؤقت الزمني (KT1) للتحكم في فترة التعبئة والتغطية تلقائياً.'
+                };
+                if (!nodes.some(n => n.type.startsWith('KM_'))) {
+                    addComponent('SUPPLY_3P', 60, 70, '-G1');
+                    addComponent('MCB_3P', 190, 70, '-Q1');
+                    addComponent('KM_3P_12A', 330, 70, '-KM1');
+                    addComponent('TIMER_RELAY', 470, 70, '-KT1');
+                    addComponent('MOTOR_SD', 600, 70, '-M1');
+                    smartAutoWireBoard();
+                }
+            } else if (presetKey === 'SORTING_LINE_PLC') {
+                productionLine = {
+                    ...productionLine,
+                    name: 'خط فرز وتغليف ذكي (حساسات PNP + سير)',
+                    hasPlc: true,
+                    plcType: 'PLC_14IO',
+                    prodCount: 0,
+                    hopperLevel: 90,
+                    aiExplanation: 'خط فرز وتغليف بـ PLC: يقرأ إشارات الحساسات التقاربية (S1 / S2) ومستوى الخزان (IW64) لتشغيل السير والصمام والمؤشرات.'
+                };
+                if (!nodes.some(n => n.type === 'PROX_PNP')) {
+                    addComponent('PROX_PNP', 120, 210, '-B1');
+                    addComponent('PROX_PNP', 260, 210, '-B2');
+                    addComponent('TOWER_3', 410, 210, '-H1');
+                }
             }
-            renderAllNodes(); saveToLocalStorage();
-            setTimeout(() => { fitToScreen(); toggleSimulation(); }, 80);
+            saveToLocalStorage();
+            if (!isRunning) startSimulation();
+            refreshActiveDock();
+            showProbeReading(`تم تفعيل: ${productionLine.name}`);
         }
 
-        function runAiCircuitBuilder() {
-            const q = document.getElementById('aiPromptInput').value.trim().toLowerCase();
-            if (q.includes('3') || q.includes('ثلاث') || q.includes('cat')) buildPresetCircuit('ats3');
-            else if (q.includes('ats') || q.includes('مولد')) buildPresetCircuit('ats');
-            else if (q.includes('ستار') || q.includes('star') || q.includes('روزت')) buildPresetCircuit('stardelta');
-            else if (q.includes('عكس') || q.includes('rev')) buildPresetCircuit('rev');
-            else if (q.includes('vfd') || q.includes('سرع')) buildPresetCircuit('vfd');
-            else if (q.includes('plc') || q.includes('خزان') || q.includes('s7')) buildPresetCircuit('plc');
-            else if (q.includes('اردوينو') || q.includes('أردوينو') || q.includes('سيرفو')) buildPresetCircuit('arduino');
-            else buildPresetCircuit('dol');
+        function addLineElementToCanvas(compType, tag) {
+            const n = addComponent(compType, undefined, undefined, tag);
+            selectNode(n.id);
+            showProbeReading(`تمت إضافة العنصر ${n.tag} إلى اللوحة بنجاح!`);
         }
 
-        function startChallenge(type, goalText, presetKind) {
-            activeChallengeGoal = goalText;
-            buildPresetCircuit(presetKind);
-            setTimeout(() => {
-                if (type === 'overload') {
-                    const ol = nodes.find(n => n.type === 'OVERLOAD');
-                    if (ol) { ol.swState = true; renderAllNodes(); }
-                } else if (type === 'estop') {
-                    const es = addComponent('E_STOP', 410, 55, '-ES1');
-                    es.swState = true; renderAllNodes();
-                } else if (type === 'openbox') {
-                    const tb = nodes.find(n => n.type === 'MOTOR_TERMINAL_BOX');
-                    if (tb) { tb.linkMode = 'OPEN'; renderAllNodes(); }
-                }
-                openDock('challenges');
-            }, 350);
+        function renderProductionLineSvg() {
+            const pl = productionLine;
+            const bottleX = 50 + (pl.beltOffset || 0) * 1.45;
+            const capY = 36 + (pl.capStroke || 0) * 0.24;
+            return `
+            <div style="background:#070a10;border:1px solid #1e293b;border-radius:10px;padding:8px;margin-bottom:8px;direction:ltr;">
+                <svg width="100%" height="148" viewBox="0 0 360 148">
+                    <!-- Hopper / Tank -->
+                    <rect x="135" y="8" width="54" height="36" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+                    <rect x="137" y="${42 - (pl.hopperLevel * 0.32)}" width="50" height="${pl.hopperLevel * 0.32}" rx="2" fill="#0284c7" opacity="0.8"/>
+                    <text x="162" y="21" fill="#f8fafc" font-size="7" font-weight="bold" text-anchor="middle">TANK ${Math.round(pl.hopperLevel)}%</text>
+                    <!-- Fill Nozzle -->
+                    <rect x="157" y="44" width="10" height="14" fill="${pl.fillingActive ? '#22c55e' : '#475569'}"/>
+                    ${pl.fillingActive ? `<line x1="162" y1="58" x2="162" y2="86" stroke="#38bdf8" stroke-width="3" stroke-dasharray="3 2"/>` : ''}
+                    <!-- Capping Head -->
+                    <rect x="225" y="14" width="32" height="18" rx="2" fill="#334155" stroke="#94a3b8"/>
+                    <rect x="236" y="${capY}" width="10" height="14" fill="${pl.cappingActive ? '#f59e0b' : '#64748b'}"/>
+                    <!-- Sensors S1 & S2 -->
+                    <circle cx="162" cy="72" r="4" fill="${pl.s1Detected ? '#22c55e' : '#ef4444'}"/>
+                    <text x="162" y="67" fill="#cbd5e1" font-size="6" text-anchor="middle">S1</text>
+                    <circle cx="241" cy="72" r="4" fill="${pl.s2Detected ? '#22c55e' : '#ef4444'}"/>
+                    <text x="241" y="67" fill="#cbd5e1" font-size="6" text-anchor="middle">S2</text>
+                    <!-- Moving Product / Bottle -->
+                    <g transform="translate(${bottleX}, 84)">
+                        <rect x="-8" y="0" width="16" height="22" rx="3" fill="${pl.cappingActive || pl.prodCount > 0 ? '#10b981' : '#38bdf8'}" stroke="#e2e8f0" stroke-width="1.2"/>
+                        <rect x="-5" y="-4" width="10" height="4" rx="1" fill="#facc15"/>
+                    </g>
+                    <!-- Conveyor Belt -->
+                    <rect x="24" y="106" width="312" height="14" rx="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+                    <circle cx="32" cy="113" r="4" fill="${pl.conveyorRunning ? '#22c55e' : '#64748b'}"/>
+                    <circle cx="180" cy="113" r="4" fill="${pl.conveyorRunning ? '#22c55e' : '#64748b'}"/>
+                    <circle cx="328" cy="113" r="4" fill="${pl.conveyorRunning ? '#22c55e' : '#64748b'}"/>
+                    <!-- Status Bar -->
+                    <rect x="24" y="125" width="312" height="18" rx="4" fill="#0f172a" stroke="#334155"/>
+                    <text x="34" y="137" fill="${pl.conveyorRunning ? '#34d399' : (pl.fillingActive ? '#38bdf8' : '#fbbf24')}" font-size="7.5" font-weight="bold">
+                        ${pl.conveyorRunning ? 'CONVOYEUR: RUN' : (pl.fillingActive ? 'FILLING...' : (pl.cappingActive ? 'CAPPING...' : 'STANDBY'))}
+                    </text>
+                    <text x="326" y="137" fill="#facc15" font-size="7.5" font-weight="bold" text-anchor="end">PROD: ${pl.prodCount}</text>
+                </svg>
+            </div>`;
         }
 
-        function injectRandomFault() {
-            if (!nodes.length) buildPresetCircuit('dol');
-            setTimeout(() => {
-                const modes = ['OVERLOAD', 'E_STOP', 'OPEN_BOX', 'MCB_TRIP'];
-                const pick = modes[Math.floor(Math.random() * modes.length)];
-                if (pick === 'OVERLOAD') {
-                    const ol = nodes.find(n => n.type === 'OVERLOAD') || addComponent('OVERLOAD', 280, 320, '-F1');
-                    ol.swState = true;
-                    activeChallengeGoal = 'عطل عشوائي: الأوفرلود الحراري مفصول (TRIPPED). انقر عليه لإعادة الضبط وتشغيل المحرك!';
-                } else if (pick === 'E_STOP') {
-                    const es = nodes.find(n => n.type === 'E_STOP') || addComponent('E_STOP', 410, 55, '-ES1');
-                    es.swState = true;
-                    activeChallengeGoal = 'عطل عشوائي: مفتاح الطوارئ E-STOP مضغوط ومقفول. حرره لاستعادة التغذية!';
-                } else if (pick === 'MCB_TRIP') {
-                    const mcb = nodes.find(n => n.type === 'MCB_3P') || addComponent('MCB_3P', 165, 55, '-Q1');
-                    mcb.tripped = true;
-                    activeChallengeGoal = 'عطل عشوائي: القاطع الرئيسي MCB مفصول (TRIPPED). انقر على القاطع لإعادة توصيله!';
-                } else {
-                    const tb = nodes.find(n => n.type === 'MOTOR_TERMINAL_BOX') || addComponent('MOTOR_TERMINAL_BOX', 240, 330, '-X1');
-                    tb.linkMode = 'OPEN';
-                    activeChallengeGoal = 'عطل عشوائي: جسور النحاس في روزتة المحرك مفقودة (OPEN). انقر على الروزتة لتوصيل Star أو Delta!';
-                }
-                renderAllNodes();
-                openDock('challenges');
-            }, 250);
-        }
-
-        function openPrintableReport() {
-            const counts = {};
-            let totalUsd = 0;
-            nodes.forEach(n => {
-                const def = getCompDef(n.type);
-                const lbl = def ? def.label : n.type;
-                const price = UNIT_PRICES_USD[n.type] || 10;
-                totalUsd += price;
-                if (!counts[lbl]) counts[lbl] = { qty: 0, tags: [], unitUsd: price };
-                counts[lbl].qty++;
-                counts[lbl].tags.push(n.tag);
+        function addCustomLadderRung() {
+            const in1 = (document.getElementById('newRungIn1').value || 'I0.0').trim();
+            const type1 = document.getElementById('newRungType1').value;
+            const coil = (document.getElementById('newRungCoil').value || 'Q0.1').trim();
+            customLadderRungs.push({
+                id: 'r_' + Date.now(),
+                title: `Network ${customLadderRungs.length + 1}: Custom Logic`,
+                in1, type1, in2: '', type2: 'NO', coil, live: false
             });
-            const wireMeters = wires.length * 1.5;
-            totalUsd += Math.round(wireMeters * 0.8);
-            const totalIqd = Math.round(totalUsd * 1320).toLocaleString('en-US');
+            saveToLocalStorage();
+            refreshActiveDock();
+        }
 
-            const rows = Object.entries(counts).map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${v.qty}</td><td>${escapeHtml(v.tags.join(', '))}</td><td>$${v.unitUsd * v.qty}</td></tr>`).join('') || '<tr><td colspan="4">لا توجد عناصر</td></tr>';
-            const wireRows = wires.map((w, i) => {
-                const n1 = nodes.find(n => n.id === w.fromNode), n2 = nodes.find(n => n.id === w.toNode);
-                return `<tr><td>W${i + 1}</td><td>${escapeHtml((n1 && n1.tag) || '')}:${escapeHtml(w.fromPort)}</td><td>${escapeHtml((n2 && n2.tag) || '')}:${escapeHtml(w.toPort)}</td><td>${escapeHtml(w.gauge || '1.5')} mm² (${w.ampLimit || 16}A)</td></tr>`;
-            }).join('') || '<tr><td colspan="4">لا توجد أسلاك</td></tr>';
+        function removeLadderRung(idx) {
+            customLadderRungs.splice(idx, 1);
+            saveToLocalStorage();
+            refreshActiveDock();
+        }
 
-            document.getElementById('printSheetContent').innerHTML = `
-                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0284c7;padding-bottom:10px;margin-bottom:14px;">
-                    <div>
-                        <h2 style="color:#0f172a;font-size:1.15rem;">VoltAI Studio Pro — التقرير الهندسي وجدول الكميات</h2>
-                        <p style="font-size:0.78rem;color:#475569;">تاريخ الإصدار: ${new Date().toLocaleDateString('ar-IQ')} | مطابقة لمعايير IEC</p>
-                    </div>
-                    <div class="no-print" style="display:flex;gap:6px;">
-                        <button class="t-btn" style="background:#0284c7;border:none;color:#fff;" onclick="window.print()">طباعة / حفظ PDF</button>
-                        <button class="t-btn" onclick="document.getElementById('printModal').classList.remove('open')">إغلاق</button>
-                    </div>
-                </div>
-                <h4 style="margin-bottom:6px;">1. جدول الكميات والتكلفة التقديرية (Bill of Materials)</h4>
-                <table><thead><tr><th>العنصر الصناعي</th><th>الكمية</th><th>الرموز</th><th>التكلفة (USD)</th></tr></thead><tbody>${rows}</tbody></table>
-                <div style="background:#f1f5f9;padding:8px 12px;border-radius:8px;margin-bottom:14px;font-weight:bold;font-size:0.85rem;">
-                    الإجمالي التقديري مع الأسلاك (${wireMeters.toFixed(1)} متر): $${totalUsd} USD ≈ ${totalIqd} دينار عراقي
-                </div>
-                <h4 style="margin-bottom:6px;">2. جدول توصيل الأسلاك ومقاطعها (Wiring Schedule)</h4>
-                <table><thead><tr><th>رقم السلك</th><th>من الطرف</th><th>إلى الطرف</th><th>المقطع والتيار الأقصى</th></tr></thead><tbody>${wireRows}</tbody></table>
-                <div style="margin-top:16px;padding-top:10px;border-top:1px solid #cbd5e1;text-align:center;font-weight:bold;color:#0f172a;font-size:0.82rem;">
-                    جميع الحقوق محفوظة لدى المهندس منتظر عون
-                </div>
-            `;
-            document.getElementById('printModal').classList.add('open');
+        function generatePlcLogicFromAiPrompt() {
+            const promptEl = document.getElementById('aiPromptInput');
+            const text = (promptEl && promptEl.value.trim()) || 'خط تعبئة وتغطية مع حساس S1 وصمام تعبئة وسير ناقل';
+            const usesNoPlc = text.includes('بدون plc') || text.includes('كلاسيك') || text.includes('مؤقت');
+            productionLine.hasPlc = !usesNoPlc;
+            productionLine.name = text.slice(0, 48);
+
+            if (!usesNoPlc) {
+                customLadderRungs = [
+                    { id: 'ai_1', title: 'AI Network 1: Line Run Latch (I0.0 Start / I0.1 Stop)', in1: 'I0.0', type1: 'NO', in2: 'I0.1', type2: 'NC', coil: 'Q0.0', live: false },
+                    { id: 'ai_2', title: 'AI Network 2: Sensor S1 Fill & Cap Trigger', in1: 'Q0.0', type1: 'NO', in2: 'IW64<90', type2: 'NO', coil: 'Q0.1', live: false }
+                ];
+            }
+            productionLine.aiExplanation = `تم توليد منطق خط الإنتاج "${productionLine.name}" بنجاح (${usesNoPlc ? 'تحكم كلاسيكي بدون PLC عبر مرحلات ومؤقتات' : 'تحكم عبر PLC مع شبكات Ladder وربط I0.0 / I0.1 / IW64 / Q0.0 / Q0.1'}).`;
+            saveToLocalStorage();
+            const resBox = document.getElementById('aiResponseBox');
+            if (resBox) {
+                resBox.innerHTML = `<b>تم توليد منطق خط الإنتاج وبرمجة الـ PLC:</b><br>${escapeHtml(productionLine.aiExplanation)}<br><span style="color:#34d399;">يمكنك معاينة المحاكاة في تبويب "خطوط الإنتاج" أو تعديل الشبكات في "PLC Ladder".</span>`;
+            }
+            if (!isRunning) startSimulation();
         }
 
         /* =========================================================
-           7. BOTTOM DOCKS (AI, SCOPE, CHALLENGES, PROCESS, PLC, ARDUINO, BOM)
+           7. BOTTOM DOCKS, HMI DOOR & IN-APP REPORT MODAL
            ========================================================= */
+        let activeDockTab = 'lines';
+
         function openDock(tab) {
+            activeDockTab = tab;
             document.getElementById('bottomDock').classList.add('open');
             document.querySelectorAll('.dock-trigger').forEach(b => b.classList.remove('active'));
             const trig = document.getElementById('trig-' + tab);
             if (trig) trig.classList.add('active');
-            const title = document.getElementById('dockTitle'), body = document.getElementById('dockBody');
-
-            if (tab === 'ai') {
-                title.textContent = 'الذكاء الاصطناعي الهندسي وبناء الدوائر الجاهزة (2.5D)';
-                body.innerHTML = `
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-                        <button class="t-btn" onclick="buildPresetCircuit('ats3')">ATS 3 خطوط + CAT</button>
-                        <button class="t-btn" onclick="buildPresetCircuit('ats')">ATS خطين</button>
-                        <button class="t-btn" onclick="buildPresetCircuit('stardelta')">ستار-دلتا + روزتة</button>
-                        <button class="t-btn" onclick="buildPresetCircuit('rev')">عكس حركة FWD/REV</button>
-                        <button class="t-btn" onclick="buildPresetCircuit('dol')">تشغيل مباشر DOL</button>
-                        <button class="t-btn" onclick="buildPresetCircuit('vfd')">محرك + VFD</button>
-                        <button class="t-btn" onclick="buildPresetCircuit('plc')">PLC S7-1200 + مرسل مستوى</button>
-                        <button class="t-btn" onclick="buildPresetCircuit('arduino')">أردوينو + سيرفو</button>
-                    </div>
-                    <div style="display:flex;gap:6px;">
-                        <input id="aiPromptInput" type="text" placeholder="اطلب أي دائرة: مولدة CAT، ستار دلتا، عكس حركة..." style="flex:1;background:#0b0e14;border:1px solid #334155;color:#fff;padding:7px 10px;border-radius:8px;font-size:0.78rem;">
-                        <button class="t-btn ai-magic" onclick="runAiCircuitBuilder()">بناء وتشغيل</button>
-                    </div>
-                    <div class="ai-msg-box">💡 انقر على <strong>بناء وتشغيل</strong> لتوليد الدائرة الكاملة مع أسلاكها وحماياتها وتشغيل المحاكاة فوراً.</div>`;
-            } else if (tab === 'scope') {
-                title.textContent = 'راسم الإشارة الرقمي والـ 3-Phase Oscilloscope';
-                renderOscilloscope();
-            } else if (tab === 'challenges') {
-                title.textContent = 'تحديات تتبع الأعطال (Troubleshooting Lab)';
-                body.innerHTML = `
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                        <span style="font-size:0.75rem;color:#9ca3af;">اختبر مهاراتك في تشخيص وإصلاح الأعطال الصناعية:</span>
-                        <button class="t-btn" style="background:#dc2626;border:none;color:#fff;" onclick="injectRandomFault()">🎲 توليد عطل عشوائي</button>
-                    </div>
-                    ${activeChallengeGoal ? `<div style="background:#7f1d1d;border:1px solid #ef4444;padding:8px 10px;border-radius:8px;margin-bottom:8px;color:#fecaca;"><strong>التحدي النشط:</strong> ${escapeHtml(activeChallengeGoal)}</div>` : ''}
-                    <div class="challenge-card"><div><strong>التحدي 1: فصل الأوفرلود الحراري (Overload Trip)</strong><br><span style="color:#9ca3af;font-size:0.73rem;">المحرك متوقف بسبب فصل المرحل الحراري. انقر على OLR لإعادة الضبط Reset.</span></div><button class="t-btn" onclick="startChallenge('overload','أعد ضبط الأوفرلود وشغل المحرك!','dol')">ابدأ</button></div>
-                    <div class="challenge-card"><div><strong>التحدي 2: روزتة المحرك مفتوحة (Open Terminal Box)</strong><br><span style="color:#9ca3af;font-size:0.73rem;">المحرك لا يدور لعدم وجود جسور نحاسية في الروزتة. انقر عليها لتوصيل Star/Delta.</span></div><button class="t-btn" onclick="startChallenge('openbox','انقر على روزتة المحرك لتوصيل الجسور النحاسية!','stardelta')">ابدأ</button></div>
-                    <div class="challenge-card"><div><strong>التحدي 3: قفل زر الطوارئ (E-Stop Locked)</strong><br><span style="color:#9ca3af;font-size:0.73rem;">دائرة التحكم مقطوعة بسبب مفتاح الطوارئ. حرره لإعادة التشغيل.</span></div><button class="t-btn" onclick="startChallenge('estop','حرر زر الطوارئ وشغل المحرك!','dol')">ابدأ</button></div>`;
-            } else if (tab === 'process') {
-                title.textContent = 'محاكاة الخزان التفاعلي ومحطة الصرف (4 مضخات)';
-                renderProcessTank();
-            } else if (tab === 'plc') {
-                title.textContent = 'محرر وبرمجة منطق السلم (Interactive PLC Ladder)';
-                renderPlcLadder();
-            } else if (tab === 'arduino') {
-                title.textContent = 'محرر كود الأردوينو التفاعلي (Arduino C++ IDE)';
-                renderArduinoIde();
-            } else if (tab === 'bom') {
-                title.textContent = 'جدول الكميات وحاسبة التكلفة التقديرية (BOM & Cost)';
-                renderBomReport();
-            }
+            refreshActiveDock();
         }
 
         function closeDock() {
@@ -2233,165 +2061,205 @@
             document.querySelectorAll('.dock-trigger').forEach(b => b.classList.remove('active'));
         }
 
-        function renderOscilloscope() {
-            const body = document.getElementById('dockBody');
-            const maxA = Math.max(30, ...scopeHistory);
-            const pts = scopeHistory.map((v, i) => `${(i / 39) * 580},${95 - (v / maxA) * 80}`).join(' ');
-            const cur = scopeHistory[scopeHistory.length - 1] || 0;
-            const amp = cur > 0 ? 28 : 0;
-            const wave = (shift) => Array.from({ length: 60 }, (_, i) => {
-                const x = (i / 59) * 580;
-                const y = 50 - Math.sin(i * 0.25 + scopePhaseTick + shift) * amp;
-                return `${x.toFixed(1)},${y.toFixed(1)}`;
-            }).join(' ');
+        function refreshActiveDock() {
+            const title = document.getElementById('dockTitle'), body = document.getElementById('dockBody');
 
-            body.innerHTML = `
-                <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.75rem;">
-                    <span>التيار اللحظي: <strong style="color:#facc15;">${cur.toFixed(1)} A</strong></span>
-                    <span>الجهد: <strong style="color:#38bdf8;">${cur > 0 ? '400 V (L1/L2/L3)' : '0 V'}</strong></span>
-                    <span>معامل القدرة: <strong style="color:#10b981;">${cur > 0 ? '0.85 cosφ' : '--'}</strong></span>
-                </div>
-                <svg width="100%" height="105" viewBox="0 0 580 105" style="background:#05080f;border:1px solid #1e293b;border-radius:8px;margin-bottom:6px;">
-                    <line x1="0" y1="50" x2="580" y2="50" stroke="#1e293b" stroke-dasharray="4 4"/>
-                    <polyline fill="none" stroke="#ef4444" stroke-width="2" points="${wave(0)}"/>
-                    <polyline fill="none" stroke="#eab308" stroke-width="2" points="${wave(2.094)}"/>
-                    <polyline fill="none" stroke="#3b82f6" stroke-width="2" points="${wave(4.188)}"/>
-                    <polyline fill="none" stroke="#10b981" stroke-width="2.4" points="${pts}"/>
-                </svg>
-                <div style="font-size:0.7rem;color:#94a3b8;display:flex;gap:12px;">
-                    <span style="color:#ef4444;">— L1 (0°)</span>
-                    <span style="color:#eab308;">— L2 (120°)</span>
-                    <span style="color:#3b82f6;">— L3 (240°)</span>
-                    <span style="color:#10b981;">— تيار الحمل (Amps)</span>
-                </div>`;
-        }
-
-        function renderProcessTank() {
-            const body = document.getElementById('dockBody');
-            body.innerHTML = `
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                    <div style="background:#0b0e14;border:1px solid #263042;border-radius:10px;padding:10px;">
-                        <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong>خزان المياه الرئيسي</strong><span style="color:#38bdf8;font-weight:bold;">${Math.round(tankLevel)}%</span></div>
-                        <div style="height:82px;background:#1e293b;border-radius:6px;position:relative;overflow:hidden;border:1px solid #334155;">
-                            <div style="position:absolute;bottom:0;left:0;right:0;height:${Math.round(tankLevel)}%;background:linear-gradient(180deg,#38bdf8,#0284c7);transition:height 0.3s;"></div>
-                        </div>
-                        <div style="display:flex;gap:6px;margin-top:8px;">
-                            <button class="t-btn" onclick="outletOpen=!outletOpen;renderProcessTank();">${outletOpen ? 'صمام التفريغ: مفتوح' : 'صمام التفريغ: مغلق'}</button>
-                            <button class="t-btn" onclick="tankLevel=20;renderProcessTank();">تفريغ (20%)</button>
-                        </div>
+            if (activeDockTab === 'lines') {
+                title.textContent = 'مصمم خطوط الإنتاج والعمليات (مع أو بدون PLC)';
+                const pl = productionLine;
+                body.innerHTML = `
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                        <button class="t-btn" style="background:#0891b2;border:none;color:#fff;" onclick="applyProductionPreset('FILL_CAP_PLC')">قالب: تعبئة وتغطية (بـ PLC)</button>
+                        <button class="t-btn" style="background:#b45309;border:none;color:#fff;" onclick="applyProductionPreset('CONVEYOR_NO_PLC')">قالب: سير وتعبئة (بدون PLC)</button>
+                        <button class="t-btn" style="background:#1d4ed8;border:none;color:#fff;" onclick="applyProductionPreset('SORTING_LINE_PLC')">قالب: فرز وحساسات PNP</button>
+                        <button class="t-btn" style="background:#059669;border:none;color:#fff;" onclick="if(!isRunning)startSimulation(); else refreshActiveDock();">${isRunning ? 'الخط يعمل الآن' : 'تشغيل الخط'}</button>
                     </div>
-                    <div style="background:#0b0e14;border:1px solid #263042;border-radius:10px;padding:10px;">
-                        <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong>محطة الصرف (4 مضخات)</strong><span style="color:#f59e0b;font-weight:bold;">${Math.round(sewageLevel)}%</span></div>
-                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:14px 0;">
-                            ${[1, 2, 3, 4].map(i => `<div style="padding:8px 4px;border-radius:6px;text-align:center;font-size:0.72rem;font-weight:bold;background:${i <= activeSewagePumps ? '#065f46' : '#1e293b'};border:1px solid ${i <= activeSewagePumps ? '#10b981' : '#334155'};">P${i}<br>${i <= activeSewagePumps ? 'RUN' : 'OFF'}</div>`).join('')}
+                    <div class="line-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                            <strong style="color:#38bdf8;">${escapeHtml(pl.name)}</strong>
+                            <span class="line-badge ${pl.hasPlc ? 'plc-on' : 'plc-off'}">${pl.hasPlc ? 'يعتمد على PLC' : 'بدون PLC (كلاسيك)'}</span>
                         </div>
-                        <button class="t-btn" onclick="sewageLevel=92;renderProcessTank();">محاكاة فيضان (92%)</button>
+                        ${renderProductionLineSvg()}
+                        <div style="font-size:0.74rem;color:#cbd5e1;line-height:1.5;">${escapeHtml(pl.aiExplanation)}</div>
                     </div>
-                </div>`;
-        }
-
-        function addLadderRung() {
-            customLadderRungs.push({ id: 'r_' + Date.now(), title: 'Network ' + (customLadderRungs.length + 1), in1: 'I0.0', type1: 'NO', in2: 'M0.0', type2: 'NO', coil: 'Q0.1', live: false });
-            saveToLocalStorage(); renderPlcLadder();
-        }
-        function toggleLadderContact(id, field) {
-            const r = customLadderRungs.find(x => x.id === id);
-            if (!r) return;
-            r[field] = r[field] === 'NO' ? 'NC' : 'NO';
-            saveToLocalStorage(); renderPlcLadder();
-        }
-        function updateLadderAddr(id, field, val) {
-            const r = customLadderRungs.find(x => x.id === id);
-            if (!r) return;
-            r[field] = val.trim();
-            saveToLocalStorage(); renderPlcLadder();
-        }
-
-        function renderPlcLadder() {
-            const body = document.getElementById('dockBody');
-            const rungsHtml = customLadderRungs.map(r => `
-                <div class="ladder-rung ${r.live ? 'rung-live' : ''}">
-                    <div style="flex:1;">
-                        <div class="rung-title">${escapeHtml(r.title)}</div>
-                        <div class="rung-wire">
-                            |---[ <input value="${escapeHtml(r.in1)}" style="width:58px;background:#1e293b;color:#38bdf8;border:none;text-align:center;font-family:monospace;" onchange="updateLadderAddr('${r.id}','in1',this.value)">
-                            <button class="toggle-pill" style="padding:0 4px;" onclick="toggleLadderContact('${r.id}','type1')">${r.type1 === 'NC' ? '/NC' : 'NO'}</button> ]---[
-                            <input value="${escapeHtml(r.in2)}" style="width:68px;background:#1e293b;color:#38bdf8;border:none;text-align:center;font-family:monospace;" onchange="updateLadderAddr('${r.id}','in2',this.value)">
-                            <button class="toggle-pill" style="padding:0 4px;" onclick="toggleLadderContact('${r.id}','type2')">${r.type2 === 'NC' ? '/NC' : 'NO'}</button> ]---(
-                            <input value="${escapeHtml(r.coil)}" style="width:46px;background:#1e293b;color:#facc15;border:none;text-align:center;font-family:monospace;" onchange="updateLadderAddr('${r.id}','coil',this.value)"> )---|
+                    <div class="line-card">
+                        <div style="font-size:0.75rem;font-weight:800;color:#facc15;margin-bottom:6px;">إضافة عناصر خط الإنتاج يدوياً إلى اللوحة:</div>
+                        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                            <button class="t-btn" onclick="addLineElementToCanvas('S7_1200_PLC', '-PLC1')">+ PLC S7-1200</button>
+                            <button class="t-btn" onclick="addLineElementToCanvas('PLC_14IO', '-PLC2')">+ PLC 14 I/O</button>
+                            <button class="t-btn" onclick="addLineElementToCanvas('MOTOR_SD', '-M1')">+ محرك سير 3~</button>
+                            <button class="t-btn" onclick="addLineElementToCanvas('PROX_PNP', '-B1')">+ حساس PNP</button>
+                            <button class="t-btn" onclick="addLineElementToCanvas('VALVE_PUMP_UNIT', '-P1')">+ مضخة/صمام</button>
+                            <button class="t-btn" onclick="addLineElementToCanvas('KM_3P_12A', '-KM1')">+ كونتاكتور</button>
+                            <button class="t-btn" onclick="addLineElementToCanvas('TIMER_RELAY', '-KT1')">+ مؤقت زمني</button>
                         </div>
+                    </div>`;
+            } else if (activeDockTab === 'ai') {
+                title.textContent = 'الذكاء الاصطناعي الهندسي وتوليد خطوط الإنتاج وبرمجة الـ PLC';
+                body.innerHTML = `
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <input id="aiPromptInput" type="text" placeholder="اشرح فكرة خط الإنتاج أو الدائرة (مثلاً: خط تعبئة بـ PLC أو سير بدون PLC)..." style="flex:1;min-width:200px;background:#0b0e14;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px 10px;font-size:0.78rem;">
+                        <button class="t-btn ai-magic" onclick="generatePlcLogicFromAiPrompt()">توليد الخط والمنطق</button>
                     </div>
-                    <span style="color:${r.live ? '#10b981' : '#64748b'};font-weight:bold;">${r.live ? 'TRUE' : 'FALSE'}</span>
-                </div>
-            `).join('');
-            body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-size:0.74rem;color:#9ca3af;">انقر على NO/NC لتبديل نوع الملامس أو عدّل العناوين مباشرة:</span><button class="t-btn" onclick="addLadderRung()">+ إضافة سطر Rung</button></div>${rungsHtml}`;
+                    <div id="aiResponseBox" class="ai-msg-box">
+                        اكتب فكرة خط الإنتاج أو الدائرة الكهربائية وسأقوم بتوليد منطق التشغيل وبرمجة الـ PLC أو الدائرة الكلاسيكية مباشرة.
+                    </div>`;
+            } else if (activeDockTab === 'scope') {
+                title.textContent = 'راسم الإشارة الرقمي المباشر (Live Oscilloscope)';
+                const pts = scopeHistory.map((v, i) => `${i * 8},${95 - v * 0.85}`).join(' ');
+                body.innerHTML = `<div style="background:#070a10;border:1px solid #1e293b;border-radius:10px;padding:10px;direction:ltr;"><svg width="100%" height="105" viewBox="0 0 320 105"><line x1="0" y1="52" x2="320" y2="52" stroke="#1e293b" stroke-dasharray="4 4"/><polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${pts}"/></svg><div style="display:flex;justify-content:space-between;font-size:0.72rem;color:#9ca3af;margin-top:6px;"><span>الحالة: ${isRunning ? 'نشط' : 'متوقف'}</span><span>إنتاج الخط: ${productionLine.prodCount} قطعة</span><span>الخزان: ${Math.round(tankLevel)}%</span></div></div>`;
+            } else if (activeDockTab === 'challenges') {
+                title.textContent = 'تحديات الأعطال والتشغيل العملي';
+                body.innerHTML = `
+                    <div class="challenge-card"><div><b>تحدي 1: تشغيل خط الإنتاج والمحرك</b><div style="font-size:0.72rem;color:#9ca3af;">أغلق القواطع وفعّل التغذية ثم اضغط تشغيل لبدء حركة السير والمحرك.</div></div><button class="t-btn run-active" onclick="activeChallengeGoal='PUMP_RUN'; if(!isRunning) startSimulation();">ابدأ التحدي</button></div>
+                    <div class="challenge-card"><div><b>تحدي 2: فحص الأعطال والحرارة</b><div style="font-size:0.72rem;color:#9ca3af;">اختبر مقطع الأسلاك والقواطع وحالات الفصل الحراري.</div></div><button class="t-btn" onclick="runFaultDiagnostics()">فحص الأعطال</button></div>`;
+            } else if (activeDockTab === 'process') {
+                title.textContent = 'محاكاة الخزان ومحطة الصرف الصحي';
+                body.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;"><div style="background:#0b0e14;border:1px solid #263042;border-radius:10px;padding:10px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b>خزان المياه الرئيسي</b><span style="color:#38bdf8;font-weight:bold;">${Math.round(tankLevel)}%</span></div><div style="height:18px;background:#111827;border-radius:6px;overflow:hidden;border:1px solid #334155;"><div style="width:${Math.round(tankLevel)}%;height:100%;background:linear-gradient(90deg,#0284c7,#38bdf8);"></div></div><div style="margin-top:8px;display:flex;gap:6px;"><button class="t-btn" onclick="outletOpen=!outletOpen; this.textContent=outletOpen?'صمام السحب: مفتوح':'صمام السحب: مغلق'">${outletOpen ? 'صمام السحب: مفتوح' : 'صمام السحب: مغلق'}</button><button class="t-btn" onclick="tankLevel=20; refreshActiveDock();">تفريغ لـ 20%</button></div></div><div style="background:#0b0e14;border:1px solid #263042;border-radius:10px;padding:10px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b>حوض محطة الصرف الصحي</b><span style="color:#f59e0b;font-weight:bold;">${Math.round(sewageLevel)}%</span></div><div style="height:18px;background:#111827;border-radius:6px;overflow:hidden;border:1px solid #334155;"><div style="width:${Math.round(sewageLevel)}%;height:100%;background:linear-gradient(90deg,#d97706,#ef4444);"></div></div><div style="margin-top:8px;font-size:0.73rem;color:#cbd5e1;">المضخات العاملة: <b>${activeSewagePumps}</b></div></div></div>`;
+            } else if (activeDockTab === 'plc') {
+                title.textContent = 'برمجة ومحاكاة PLC Ladder (يدوي + مباشر)';
+                const i00Live = nodes.some(n => n.type === 'BTN_START' && n.pressed && n.energized) || plcAutoLatch;
+                const i01Live = nodes.some(n => n.type === 'BTN_STOP' && n.pressed);
+                const q00Live = isRunning && (plcAutoLatch || nodes.some(n => (n.type.startsWith('PLC_') || n.type === 'S7_1200_PLC') && n.q0) || productionLine.conveyorRunning);
+                const q01Live = isRunning && (productionLine.fillingActive || productionLine.cappingActive);
+
+                const rungsHtml = customLadderRungs.map((r, idx) => {
+                    let active = false;
+                    if (r.coil === 'M0.0') active = isRunning && plcAutoLatch && !i01Live;
+                    else if (r.coil === 'Q0.0') active = q00Live;
+                    else if (r.coil === 'Q0.1') active = q01Live;
+                    else active = isRunning && plcAutoLatch;
+                    return `<div class="ladder-rung ${active ? 'rung-live' : ''}"><div><div class="rung-title">${escapeHtml(r.title)}</div><div class="rung-wire">|--[ ${r.type1 === 'NC' ? '/' : ''} ${escapeHtml(r.in1)} ]--${r.in2 ? `[ ${r.type2 === 'NC' ? '/' : ''} ${escapeHtml(r.in2)} ]--` : ''}( ${escapeHtml(r.coil)} )--|</div></div><button class="t-btn" style="height:24px;padding:0 6px;color:#f87171;" onclick="removeLadderRung(${idx})">حذف</button></div>`;
+                }).join('');
+
+                body.innerHTML = `
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;align-items:center;">
+                        <input id="newRungIn1" type="text" value="I0.0" style="width:65px;background:#0b0e14;color:#fff;border:1px solid #334155;border-radius:6px;padding:4px 6px;font-size:0.74rem;direction:ltr;">
+                        <select id="newRungType1" style="background:#0b0e14;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:4px;font-size:0.74rem;"><option value="NO">NO</option><option value="NC">NC</option></select>
+                        <input id="newRungCoil" type="text" value="Q0.1" style="width:65px;background:#0b0e14;color:#facc15;border:1px solid #334155;border-radius:6px;padding:4px 6px;font-size:0.74rem;direction:ltr;">
+                        <button class="t-btn" style="background:#059669;border:none;color:#fff;" onclick="addCustomLadderRung()">+ إضافة شبكة Ladder</button>
+                    </div>
+                    ${rungsHtml}`;
+            } else if (activeDockTab === 'arduino') {
+                title.textContent = 'محرر كود الأردوينو (Arduino C++)';
+                body.innerHTML = `<textarea id="arduinoCodeArea" style="width:100%;height:175px;background:#070a10;color:#34d399;border:1px solid #263042;border-radius:8px;padding:8px;font-family:monospace;font-size:0.75rem;direction:ltr;" onchange="arduinoCode=this.value">${escapeHtml(arduinoCode)}</textarea><div style="margin-top:8px;display:flex;gap:8px;"><button class="t-btn run-active" onclick="arduinoCode=document.getElementById('arduinoCodeArea').value; if(!isRunning) startSimulation(); else runSimulationStep();">تحميل وتشغيل الكود</button></div>`;
+            } else if (activeDockTab === 'bom') {
+                title.textContent = 'جدول الكميات والتكلفة التقديرية (BOM)';
+                if (!nodes.length) { body.innerHTML = '<p style="color:#9ca3af;">لا توجد عناصر مضافة بعد.</p>'; return; }
+                const map = {};
+                nodes.forEach(n => { const def = getCompDef(n.type); const unit = UNIT_PRICES_USD[n.type] || 15; if (!map[n.type]) map[n.type] = { label: def ? def.label : n.type, qty: 0, unit }; map[n.type].qty++; });
+                let totalUsd = 0, rows = '';
+                Object.values(map).forEach(r => { const sub = r.qty * r.unit; totalUsd += sub; rows += `<tr><td>${escapeHtml(r.label)}</td><td>${r.qty}</td><td>$${r.unit}</td><td>$${sub}</td></tr>`; });
+                body.innerHTML = `<div style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;"><span>الإجمالي التقديري: <b style="color:#10b981;">$${totalUsd}</b></span><button class="t-btn" onclick="openPrintableReport($totalUsd)">عرض وطباعة التقرير</button></div><table class="bom-table"><thead><tr><th>العنصر</th><th>العدد</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>${rows}</tbody></table>`.replace('$totalUsd', totalUsd);
+            }
         }
 
-        function renderArduinoIde() {
-            const body = document.getElementById('dockBody');
-            body.innerHTML = `
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                    <span style="font-size:0.75rem;color:#38bdf8;">عدل شرط المقارنة (مثل val &lt; 85 أو val &gt; 40) واضغط رفع الكود:</span>
-                    <button class="t-btn" style="background:#0284c7;border:none;color:#fff;" onclick="arduinoCode=document.getElementById('ardEditor').value;if(!isRunning)toggleSimulation();else evaluateCircuitStep();">رفع الكود (Upload)</button>
-                </div>
-                <textarea id="ardEditor" style="width:100%;height:195px;background:#05080f;color:#a5f3fc;border:1px solid #1e293b;border-radius:8px;padding:8px;font-family:monospace;font-size:0.76rem;direction:ltr;text-align:left;">${escapeHtml(arduinoCode)}</textarea>`;
-        }
-
-        function renderBomReport() {
-            const body = document.getElementById('dockBody');
-            const counts = {};
-            let totalUsd = 0;
-            nodes.forEach(n => {
+        function openPrintableReport(totalUsd) {
+            const rows = nodes.map((n, i) => {
                 const def = getCompDef(n.type);
-                const lbl = def ? def.label : n.type;
-                const price = UNIT_PRICES_USD[n.type] || 10;
-                totalUsd += price;
-                if (!counts[lbl]) counts[lbl] = { qty: 0, tags: [], cost: 0 };
-                counts[lbl].qty++;
-                counts[lbl].tags.push(n.tag);
-                counts[lbl].cost += price;
-            });
-            const wireCost = Math.round(wires.length * 1.5 * 0.8);
-            totalUsd += wireCost;
-            const totalIqd = Math.round(totalUsd * 1320).toLocaleString('en-US');
-
-            const rows = Object.entries(counts).map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${v.qty}</td><td>${escapeHtml(v.tags.join(', '))}</td><td style="color:#34d399;font-weight:bold;">$${v.cost}</td></tr>`).join('') || '<tr><td colspan="4">اللوحة فارغة حالياً</td></tr>';
-            body.innerHTML = `
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-                    <span>العناصر: <strong>${nodes.length}</strong> | الأسلاك: <strong>${wires.length}</strong> | التكلفة: <strong style="color:#facc15;">$${totalUsd} (~${totalIqd} IQD)</strong></span>
-                    <button class="t-btn" onclick="openPrintableReport()">تقرير هندسي + طباعة PDF</button>
+                return `<tr><td>${i + 1}</td><td>${escapeHtml(n.tag)}</td><td>${escapeHtml(def ? def.label : n.type)}</td><td>$${UNIT_PRICES_USD[n.type] || 15}</td></tr>`;
+            }).join('');
+            document.getElementById('printSheetContent').innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:10px;">
+                    <div><h2 style="font-size:1.15rem;">تقرير الدائرة الكهربائية وخط الإنتاج - VoltAI Studio Pro</h2><p style="font-size:0.8rem;color:#475569;">إعداد: المهندس منتظر عون | الإنتاج: ${productionLine.prodCount} قطعة</p></div>
+                    <button class="t-btn no-print" style="background:#0f172a;color:#fff;" onclick="window.print()">طباعة</button>
                 </div>
-                <table class="bom-table"><thead><tr><th>اسم العنصر</th><th>الكمية</th><th>الرموز</th><th>التكلفة (USD)</th></tr></thead><tbody>${rows}</tbody></table>`;
+                <table><thead><tr><th>#</th><th>الرمز</th><th>العنصر</th><th>السعر التقديري</th></tr></thead><tbody>${rows}</tbody></table>
+                <div style="display:flex;justify-content:space-between;font-weight:bold;"><span>إجمالي العناصر: ${nodes.length} | الأسلاك: ${wires.length}</span><span>الإجمالي التقديري: $${totalUsd}</span></div>`;
+            document.getElementById('printModal').classList.add('open');
         }
 
-        /* =========================================================
-           8. KEYBOARD SHORTCUTS & INITIALIZATION
-           ========================================================= */
-        window.addEventListener('keydown', (e) => {
-            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-                e.preventDefault();
-                undoAction();
-            } else if (e.key === 'Delete' || e.key === 'Backspace') {
-                if (selectedNodeId) { e.preventDefault(); deleteSelectedNode(); }
-                else if (selectedWireId) { e.preventDefault(); deleteSelectedWire(); }
-            } else if (e.key.toLowerCase() === 'r') {
-                if (selectedNodeId) { e.preventDefault(); rotateSelectedNode(); }
-            } else if (e.key === 'Escape') {
-                handleCanvasBgClick();
+        function openHmiDoor() {
+            const grid = document.getElementById('hmiGridContent');
+            grid.innerHTML = '';
+            const interactiveNodes = nodes.filter(n => ['BTN_START', 'BTN_STOP', 'E_STOP', 'SW_0_1', 'SEL_1_0_2', 'LAMP_GREEN', 'LAMP_RED', 'VOLTMETER', 'AMMETER', 'MOTOR_SD', 'VALVE_PUMP_UNIT', 'S7_1200_PLC'].includes(n.type) || n.type.startsWith('PLC_'));
+            if (!interactiveNodes.length) {
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:20px;">أضف أزراراً أو مفاتيح أو لمبات أو عدادات أو PLC على اللوحة لتظهر على باب الخزانة HMI.</div>';
+            } else {
+                interactiveNodes.forEach(n => {
+                    const card = document.createElement('div');
+                    card.className = 'hmi-item';
+                    let ctrlHtml = '';
+                    if (n.type === 'BTN_START' || n.type === 'BTN_STOP') {
+                        ctrlHtml = `<button class="t-btn" style="background:${n.type === 'BTN_START' ? '#16a34a' : '#dc2626'};border:none;color:#fff;" onpointerdown="pressButton(event,'${n.id}',true)">${n.type === 'BTN_START' ? 'START' : 'STOP'}</button>`;
+                    } else if (n.type === 'E_STOP' || n.type === 'SW_0_1') {
+                        ctrlHtml = `<button class="toggle-pill" onclick="toggleSwitchState('${n.id}'); openHmiDoor();">${n.swState ? 'ON / LOCKED' : 'OFF / READY'}</button>`;
+                    } else if (n.type === 'SEL_1_0_2') {
+                        ctrlHtml = `<button class="toggle-pill" onclick="cycleSelector('${n.id}',3); openHmiDoor();">POS ${n.selPos || 0}</button>`;
+                    } else if (n.type === 'LAMP_GREEN' || n.type === 'LAMP_RED') {
+                        const lit = !!n.energized;
+                        const col = n.type === 'LAMP_GREEN' ? (lit ? '#22c55e' : '#14532d') : (lit ? '#ef4444' : '#7f1d1d');
+                        ctrlHtml = `<div style="width:28px;height:28px;border-radius:50%;background:${col};box-shadow:${lit ? '0 0 14px ' + col : 'none'};border:2px solid #cbd5e1;"></div>`;
+                    } else if (n.type === 'VOLTMETER') {
+                        ctrlHtml = `<b style="color:#38bdf8;font-family:monospace;">${n.voltVal || '0 V'}</b>`;
+                    } else if (n.type === 'AMMETER') {
+                        ctrlHtml = `<b style="color:#facc15;font-family:monospace;">${n.ampVal || '0.0 A'}</b>`;
+                    } else if (n.type.startsWith('PLC_') || n.type === 'S7_1200_PLC') {
+                        ctrlHtml = `<b style="color:${n.q0 ? '#22c55e' : '#94a3b8'};font-family:monospace;">Q0.0:${n.q0 ? '1' : '0'} | PROD:${productionLine.prodCount}</b>`;
+                    } else {
+                        ctrlHtml = `<span style="font-size:0.72rem;color:${n.running ? '#34d399' : '#94a3b8'};font-weight:bold;">${n.running ? 'RUNNING' : 'STOPPED'}</span>`;
+                    }
+                    card.innerHTML = `<span class="yellow-tag">${escapeHtml(n.tag)}</span>${ctrlHtml}`;
+                    grid.appendChild(card);
+                });
             }
+            document.getElementById('hmiModal').classList.add('open');
+        }
+
+        function closeHmiDoor() { document.getElementById('hmiModal').classList.remove('open'); }
+
+        function loadDefaultStarterCircuit() {
+            nodes = []; wires = []; nodeSeq = 0;
+            const g1 = addComponent('SUPPLY_3P', 60, 60, '-G1');
+            const q1 = addComponent('MCB_3P', 200, 60, '-Q1');
+            const km1 = addComponent('KM_3P_12A', 340, 60, '-KM1');
+            const ol1 = addComponent('OVERLOAD', 480, 60, '-F1');
+            const m1 = addComponent('MOTOR_SD', 600, 60, '-M1');
+
+            const q2 = addComponent('MCB_1P', 80, 200, '-Q2');
+            const s0 = addComponent('BTN_STOP', 180, 190, '-S0');
+            const s1 = addComponent('BTN_START', 280, 190, '-S1');
+            const h1 = addComponent('LAMP_GREEN', 410, 200, '-H1');
+
+            wires = [
+                { id: 'w1', fromNode: g1.id, fromPort: 'L1', toNode: q1.id, toPort: '1', color: '#ef4444', gauge: '4.0', ampLimit: 32, currentA: 0, energized: false },
+                { id: 'w2', fromNode: g1.id, fromPort: 'L2', toNode: q1.id, toPort: '3', color: '#eab308', gauge: '4.0', ampLimit: 32, currentA: 0, energized: false },
+                { id: 'w3', fromNode: g1.id, fromPort: 'L3', toNode: q1.id, toPort: '5', color: '#3b82f6', gauge: '4.0', ampLimit: 32, currentA: 0, energized: false },
+                { id: 'w4', fromNode: g1.id, fromPort: 'N', toNode: q1.id, toPort: 'N1', color: '#38bdf8', gauge: '4.0', ampLimit: 32, currentA: 0, energized: false },
+                { id: 'w5', fromNode: q1.id, fromPort: '2', toNode: km1.id, toPort: 'L1', color: '#ef4444', gauge: '4.0', ampLimit: 32, currentA: 0, energized: false },
+                { id: 'w6', fromNode: q1.id, fromPort: '4', toNode: km1.id, toPort: 'L2', color: '#eab308', gauge: '4.0', ampLimit: 32, currentA: 0, energized: false },
+                { id: 'w7', fromNode: q1.id, fromPort: '6', toNode: km1.id, toPort: 'L3', color: '#3b82f6', gauge: '4.0', ampLimit: 32, currentA: 0, energized: false },
+                { id: 'w8', fromNode: km1.id, fromPort: 'T1', toNode: ol1.id, toPort: 'T1', color: '#ef4444', gauge: '2.5', ampLimit: 25, currentA: 0, energized: false },
+                { id: 'w9', fromNode: km1.id, fromPort: 'T2', toNode: ol1.id, toPort: 'T2', color: '#eab308', gauge: '2.5', ampLimit: 25, currentA: 0, energized: false },
+                { id: 'w10', fromNode: km1.id, fromPort: 'T3', toNode: ol1.id, toPort: 'T3', color: '#3b82f6', gauge: '2.5', ampLimit: 25, currentA: 0, energized: false },
+                { id: 'w11', fromNode: ol1.id, fromPort: 'T1', toNode: m1.id, toPort: 'U1', color: '#ef4444', gauge: '2.5', ampLimit: 25, currentA: 0, energized: false },
+                { id: 'w12', fromNode: ol1.id, fromPort: 'T2', toNode: m1.id, toPort: 'V1', color: '#eab308', gauge: '2.5', ampLimit: 25, currentA: 0, energized: false },
+                { id: 'w13', fromNode: ol1.id, fromPort: 'T3', toNode: m1.id, toPort: 'W1', color: '#3b82f6', gauge: '2.5', ampLimit: 25, currentA: 0, energized: false },
+                { id: 'w14', fromNode: q2.id, fromPort: '2', toNode: s0.id, toPort: '1', color: '#ef4444', gauge: '1.5', ampLimit: 16, currentA: 0, energized: false },
+                { id: 'w15', fromNode: s0.id, fromPort: '2', toNode: s1.id, toPort: '3', color: '#10b981', gauge: '1.5', ampLimit: 16, currentA: 0, energized: false },
+                { id: 'w16', fromNode: s1.id, fromPort: '4', toNode: km1.id, toPort: 'A1', color: '#10b981', gauge: '1.5', ampLimit: 16, currentA: 0, energized: false },
+                { id: 'w17', fromNode: km1.id, fromPort: 'A2', toNode: g1.id, toPort: 'N', color: '#38bdf8', gauge: '1.5', ampLimit: 16, currentA: 0, energized: false },
+                { id: 'w18', fromNode: km1.id, fromPort: '14', toNode: h1.id, toPort: 'X1', color: '#10b981', gauge: '1.5', ampLimit: 16, currentA: 0, energized: false },
+                { id: 'w19', fromNode: h1.id, fromPort: 'X2', toNode: g1.id, toPort: 'N', color: '#38bdf8', gauge: '1.5', ampLimit: 16, currentA: 0, energized: false }
+            ];
+            renderAllNodes(); saveToLocalStorage();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoAction(); return; }
+            if (e.key === 'Delete' || e.key === 'Backspace') {
+                if (selectedWireId) deleteSelectedWire();
+                else if (selectedNodeId) deleteSelectedNode();
+            }
+            if (e.key.toLowerCase() === 'r' && selectedNodeId) rotateSelectedNode();
+            if (e.key === 'Escape') handleCanvasBgClick();
         });
 
-        window.addEventListener('DOMContentLoaded', () => {
-            buildPalette();
-            setupCanvasPanAndPinch();
-            if (window.innerWidth <= 768) document.getElementById('compSidebar').classList.add('collapsed');
-            if (!loadFromUrlOrStorage()) {
-                buildPresetCircuit('dol');
-                stopSimulation();
-            }
-            setTimeout(fitToScreen, 100);
-        });
+        buildPalette();
+        setupCanvasPanAndPinch();
+        if (!loadFromUrlOrStorage()) loadDefaultStarterCircuit();
+        fitToScreen();
     </script>
 </body>
 </html>
