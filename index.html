@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="author" content="المهندس منتظر عون">
     <meta name="copyright" content="جميع الحقوق محفوظة لدى المهندس منتظر عون">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <title>VoltAI Studio Pro | محاكي الكلاسيك كنترول وخطوط الإنتاج والـ PLC والأردوينو (88 عنصر واقعي)</title>
     <!-- جميع الحقوق محفوظة لدى المهندس منتظر عون -->
     <style>
@@ -20,6 +25,18 @@
             --danger: #ef4444;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
+        }
+        @media (max-width:360px) {
+            .top-bar { padding-inline:4px; gap:3px; }
+            .brand-group,.sim-controls { gap:3px; }
+            .brand-wordmark { display:none; }
+            .transport-status { padding:3px; }
+            .transport-status > span { display:none; }
+            .t-btn { padding-inline:6px; }
+            .floating-wire-bar { max-width:calc(100% - 12px); }
+            .prop-bar { left:6px; right:6px; bottom:104px; gap:4px; padding:6px; }
+            .prop-bar.open { justify-content:flex-start; }
+            .prop-bar #propDynamicCtrl { max-width:100%; overflow-x:auto; }
         }
         body.light-blueprint {
             --bg-canvas: #dce4ee;
@@ -67,14 +84,20 @@
         .search-wrap { padding: 8px; border-bottom: 1px solid var(--panel-border); display: flex; align-items: center; gap: 6px; }
         .search-input-box { flex: 1; display: flex; align-items: center; background: var(--bg-canvas); border: 1px solid var(--panel-border); border-radius: 8px; padding: 0 8px; color: var(--text-muted); }
         .search-input-box input { flex: 1; background: transparent; border: none; color: var(--text-main); padding: 7px 6px; font-size: 0.78rem; outline: none; }
+        .clear-search-btn { border:0; background:transparent; color:var(--text-muted); font-size:1.15rem; line-height:1; cursor:pointer; padding:2px 4px; }
         .close-sidebar-btn { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45); color: #f87171; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
         .cat-scroll { flex: 1; overflow-y: auto; padding: 6px; }
         .cat-group { margin-bottom: 6px; }
         .cat-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--panel-elev); border-radius: 8px; font-size: 0.77rem; font-weight: 800; color: var(--text-main); cursor: pointer; user-select: none; }
+        .cat-header .cat-chevron { transition:transform .18s; color:var(--text-muted); }
+        .cat-header[aria-expanded="true"] .cat-chevron { transform:rotate(180deg); }
+        .cat-count { background:rgba(148,163,184,.12); border:1px solid var(--panel-border); color:var(--text-muted); border-radius:99px; padding:1px 6px; font-size:.62rem; }
         .cat-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-left: 7px; }
         .cat-items { display: flex; flex-direction: column; gap: 4px; padding: 5px 2px; }
         .cat-items.closed { display: none; }
         .palette-item { display: flex; align-items: center; gap: 9px; padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.02); border: 1px solid transparent; cursor: pointer; font-size: 0.74rem; color: var(--text-main); }
+        .palette-copy { display:flex; flex-direction:column; gap:2px; min-width:0; }
+        .palette-copy small { color:var(--text-muted); font:500 .58rem 'JetBrains Mono',monospace; direction:ltr; text-align:right; }
         .palette-item:hover { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.45); }
         .palette-thumb { width: 46px; height: 38px; background: var(--bg-canvas); border: 1px solid var(--panel-border); border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; padding: 2px; direction: ltr; }
         .palette-thumb svg { width: 100%; height: 100%; object-fit: contain; }
@@ -245,11 +268,101 @@
         .print-sheet table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 0.82rem; }
         .print-sheet th, .print-sheet td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: right; }
         .print-sheet th { background: #f1f5f9; }
+        .print-sheet tbody tr:nth-child(even) { background:#f8fafc; }
+        .hmi-cabinet { background:linear-gradient(115deg,#64748b 0%,#94a3b8 18%,#64748b 40%,#475569 62%,#94a3b8 82%,#475569 100%); position:relative; }
+        .hmi-cabinet::before { content:""; position:absolute; inset:6px; border:1px solid rgba(255,255,255,.25); border-radius:9px; pointer-events:none; }
+        .hmi-grid { box-shadow:inset 0 5px 16px #0008; }
+        .hmi-item { box-shadow:inset 0 1px 3px #fff2,0 3px 8px #0007; }
+        .more-menu-pop { border-color:var(--panel-border); backdrop-filter:blur(16px); }
+        .more-menu-item { border-radius:6px; border-bottom:1px solid var(--panel-border); background:transparent; }
+        .more-menu-item:hover { background:rgba(59,130,246,.1); }
+        .more-menu-item > span:last-child:not(:first-child) { background:rgba(148,163,184,.12); border:1px solid var(--panel-border); color:var(--text-muted); border-radius:99px; padding:2px 6px; font-size:.62rem; }
+        .more-menu-item kbd { border:1px solid var(--panel-border); border-radius:4px; padding:1px 5px; color:var(--text-muted); font:500 .6rem 'JetBrains Mono',monospace; }
+        .more-menu-item > span:first-child { display:inline-flex; align-items:center; gap:7px; }
+        .more-menu-link { color:#60a5fa; text-align:center; text-decoration:none; padding:7px; font-size:.72rem; }
         @media print {
             body > *:not(.print-modal) { display: none !important; }
             .print-modal { position: static; background: #fff; padding: 0; }
             .print-sheet { box-shadow: none; max-height: none; }
             .no-print { display: none !important; }
+        }
+        :root {
+            --bg-canvas: #070a11;
+            --grid-dot: #1a2234;
+            --panel-bg: rgba(15, 21, 35, 0.88);
+            --panel-elev: #151d30;
+            --panel-border: rgba(148, 163, 184, 0.14);
+            --accent: #10b981;
+            --accent-blue: #3b82f6;
+        }
+        body.light-blueprint {
+            --bg-canvas: #edf2f7;
+            --grid-dot: #cad5e2;
+            --panel-bg: rgba(248, 250, 252, 0.94);
+            --panel-elev: #e2e8f0;
+            --panel-border: rgba(51, 65, 85, 0.22);
+            --text-main: #172033;
+            --text-muted: #475569;
+        }
+        * { font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s ease; }
+        code, pre, .yellow-tag, .term-lbl, .ladder-rung, .gauge-select, .sim-node text { font-family: 'JetBrains Mono', monospace; }
+        body { background: var(--bg-canvas); }
+        .top-bar { min-height: 52px; height: 52px; background: var(--panel-bg); backdrop-filter: blur(12px); }
+        .transport-status { display:inline-flex; align-items:center; gap:5px; font-size:.66rem; color:var(--text-muted); white-space:nowrap; padding:4px 7px; border-inline:1px solid var(--panel-border); }
+        .transport-status i { width:7px; height:7px; border-radius:50%; background:#64748b; box-shadow:0 0 0 3px rgba(100,116,139,.12); }
+        .transport-status i.live { background:#10b981; box-shadow:0 0 0 3px rgba(16,185,129,.15); }
+        .transport-status i.fault { background:#ef4444; box-shadow:0 0 0 3px rgba(239,68,68,.15); }
+        .back-voltai-btn { border-color: rgba(59,130,246,.35); border-radius: 999px; padding: 0 12px; transition: .18s; }
+        .back-compact { display:none; }
+        .back-voltai-btn:hover { box-shadow: 0 0 18px rgba(59,130,246,.22); }
+        .back-voltai-btn:hover .back-arrow { transform: translateX(3px); }
+        .back-arrow { transition: transform .18s; }
+        .brand-wordmark { color: var(--text-muted); font: 700 .68rem 'JetBrains Mono', monospace; padding: 5px 8px; border: 1px solid var(--panel-border); border-radius: 999px; white-space: nowrap; }
+        .floating-wire-bar { top: 10px; left: 50%; transform: translateX(-50%); background: var(--panel-bg); backdrop-filter: blur(12px); border-radius: 999px; }
+        .live-line-overlay { top:56px; left:auto; right:10px; background: var(--panel-bg); backdrop-filter: blur(12px); }
+        .fault-toast { top: 54px; left: 50%; transform: translateX(-50%); z-index: 110; background: var(--panel-bg); backdrop-filter: blur(12px); }
+        .fault-toast { align-items:center; justify-content:space-between; gap:12px; }
+        .fault-close { border:0; background:transparent; color:inherit; font-size:1.2rem; cursor:pointer; padding:0 3px; }
+        .bottom-dock, .comp-sidebar, .more-menu-pop, .prop-bar { background: var(--panel-bg); backdrop-filter: blur(12px); }
+        .palette-thumb { width: 52px; height: 42px; background: radial-gradient(circle at 50% 40%, #27334a, #111827); }
+        .palette-item { min-height: 52px; }
+        .zoom-controls { bottom: 54px; left: 10px; }
+        .wire-energized { filter: drop-shadow(0 0 5px currentColor); }
+        button, a, input, select { transition: .18s ease; }
+        :focus-visible { outline: 2px solid #60a5fa !important; outline-offset: 2px; }
+        * { scrollbar-width: thin; scrollbar-color: #475569 transparent; }
+        *::-webkit-scrollbar { width: 7px; height: 7px; }
+        *::-webkit-scrollbar-thumb { background: #475569; border-radius: 99px; }
+        .sidebar-chips { display:flex; gap:5px; overflow-x:auto; padding:6px 8px; border-bottom:1px solid var(--panel-border); }
+        .filter-chip { flex:0 0 auto; border:1px solid var(--panel-border); border-radius:99px; background:var(--panel-elev); color:var(--text-muted); padding:4px 9px; font-size:.68rem; cursor:pointer; }
+        .filter-chip.active { color:#bfdbfe; border-color:#3b82f6; background:rgba(59,130,246,.15); }
+        .sidebar-footer { padding:8px 12px; border-top:1px solid var(--panel-border); }
+        .sidebar-footer a { color:#60a5fa; text-decoration:none; font-size:.72rem; font-weight:700; }
+        .shared-banner { position:absolute; top:54px; right:50%; transform:translateX(50%); display:none; align-items:center; gap:10px; z-index:112; background:var(--panel-bg); border:1px solid rgba(59,130,246,.4); border-radius:10px; padding:7px 10px; font-size:.72rem; box-shadow:0 8px 24px #0005; }
+        .shared-banner.open { display:flex; }
+        .shared-banner button { border:0; background:transparent; color:var(--text-muted); cursor:pointer; font-size:1rem; }
+        .empty-state { position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); width:min(440px,calc(100% - 28px)); background:var(--panel-bg); border:1px solid var(--panel-border); border-radius:16px; padding:22px; text-align:center; z-index:10; box-shadow:0 18px 48px #0007; }
+        .empty-state h2 { font-size:1rem; margin-bottom:6px; }
+        .empty-state p { color:var(--text-muted); font-size:.76rem; margin-bottom:12px; }
+        .empty-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; }
+        .bottom-meta { display:flex; align-items:center; gap:9px; color:var(--text-muted); font-size:.66rem; white-space:nowrap; margin-inline-start:auto; }
+        .autosave-dot { color:#10b981; }
+        .bottom-bar { background:var(--panel-bg); backdrop-filter:blur(12px); }
+        .t-btn.ai-magic, .t-btn.auto-wire-btn, .t-btn.hmi-btn, .t-btn.line-btn { background:var(--panel-elev); border:1px solid var(--panel-border); color:var(--text-main); box-shadow:none; }
+        @media (max-width:768px) {
+            .comp-sidebar { transform:translateX(105%); transition:transform .22s ease; display:flex; }
+            .comp-sidebar.collapsed { display:flex !important; transform:translateX(105%); }
+            .comp-sidebar:not(.collapsed) { transform:translateX(0); }
+            .sidebar-backdrop { position:absolute; inset:0; background:rgba(0,0,0,.55); z-index:79; display:none; }
+            .sidebar-backdrop.open { display:block; }
+            .live-line-overlay { width:auto; left:auto; right:10px; top:60px; max-width:calc(100% - 20px); }
+            .live-line-overlay.mobile-collapsed .live-line-body, .live-line-overlay.mobile-collapsed .live-line-head > div { display:none; }
+            .live-line-overlay.mobile-collapsed .live-line-head { border:0; background:transparent; padding:7px 10px; }
+            .back-label { display:none; }
+            .back-compact { display:inline; }
+            .prop-bar { left:10px; right:10px; bottom:104px; max-width:none; }
+            .bottom-meta { display:none; }
+            .fault-toast { top:auto; bottom:110px; }
         }
     </style>
 </head>
@@ -310,14 +423,16 @@
 
     <header class="top-bar">
         <div class="brand-group">
+            <a href="https://volt-ai.std24341059.workers.dev/" class="back-voltai-btn" target="_top" rel="noopener noreferrer" aria-label="العودة إلى الموقع الأساسي VoltAI" title="العودة إلى الموقع الأساسي VoltAI">
+                <svg class="svg-ic back-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+                <svg class="svg-ic" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span class="back-label">العودة إلى VoltAI</span><span class="back-compact">VoltAI</span>
+            </a>
+            <span class="brand-wordmark">VoltAI · Studio Pro</span>
             <button class="t-btn" id="btnToggleSidebar" onclick="toggleSidebar()">
                 <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                <span>العناصر (88)</span>
+                <span>المكتبة</span>
             </button>
-            <a href="https://volt-ai.std24341059.workers.dev/" class="back-voltai-btn" target="_top">
-                <svg class="svg-ic" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                <span>VoltAI</span>
-            </a>
         </div>
 
         <div class="sim-controls">
@@ -329,14 +444,7 @@
                 <svg class="svg-ic" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
                 <span>إيقاف</span>
             </button>
-            <button class="t-btn line-btn" onclick="openDock('lines')" title="مكتبة خطوط الإنتاج العالمية والبرمجة">
-                <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="13" width="20" height="5" rx="1"/><path d="M5 13V7h5v6"/></svg>
-                <span>الخطوط</span>
-            </button>
-            <button class="t-btn ai-magic" onclick="openDock('ai')" title="مولد خطوط الإنتاج وأكواد PLC">
-                <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
-                <span>مولد AI</span>
-            </button>
+            <span class="transport-status"><i id="simStatusDot"></i><span id="simStatusText">جاهز</span></span>
             <button class="t-btn auto-wire-btn" onclick="smartAutoWireBoard()" title="توصيل تلقائي">
                 <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 17l6-6-6-6M12 19h8"/></svg>
                 <span>توصيل</span>
@@ -360,8 +468,10 @@
                         <span id="liveOverlayStatus">ظاهر</span>
                     </button>
                     <button class="more-menu-item" onclick="undoAction(); closeMoreMenu();">
-                        <span>تراجع (Undo)</span>
-                        <span>↩</span>
+                        <span>تراجع (Undo)</span><kbd>Ctrl+Z</kbd>
+                    </button>
+                    <button class="more-menu-item" onclick="rotateSelectedNode(); closeMoreMenu();">
+                        <span>تدوير العنصر المحدد</span><kbd>R</kbd>
                     </button>
                     <button class="more-menu-item" onclick="toggleLockNodes(); closeMoreMenu();">
                         <span>قفل تحريك العناصر</span>
@@ -384,9 +494,9 @@
                         <span>🔗</span>
                     </button>
                     <button class="more-menu-item" style="color:#f87171;" onclick="clearWorkspace(); closeMoreMenu();">
-                        <span>مسح اللوحة</span>
-                        <span>🗑</span>
+                        <span>مسح اللوحة</span><kbd>Del</kbd>
                     </button>
+                    <a class="more-menu-link save-before-leave" href="https://volt-ai.std24341059.workers.dev/" target="_top" rel="noopener noreferrer">العودة إلى موقع VoltAI الرئيسي</a>
                 </div>
             </div>
             <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importProjectJson(event)">
@@ -399,14 +509,27 @@
                 <div class="search-input-box">
                     <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     <input type="text" id="compSearch" placeholder="ابحث (CAT، ATS، S7-1200، ستار دلتا...)" onkeyup="filterPalette()">
+                    <button class="clear-search-btn" type="button" aria-label="مسح البحث" onclick="document.getElementById('compSearch').value='';filterPalette();">×</button>
                 </div>
                 <button class="close-sidebar-btn" onclick="toggleSidebar()">
                     <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </div>
+            <div class="sidebar-chips" id="paletteQuickFilters">
+                <button class="filter-chip active" data-filter="">الكل</button>
+                <button class="filter-chip" data-filter="حماية">حماية</button>
+                <button class="filter-chip" data-filter="كونتاكتور">كونتاكتور</button>
+                <button class="filter-chip" data-filter="plc">PLC</button>
+                <button class="filter-chip" data-filter="محرك">محركات</button>
+                <button class="filter-chip" data-filter="حساس">حساسات</button>
+                <button class="filter-chip" data-filter="عداد">قياس</button>
+                <button class="filter-chip" data-filter="arduino">أردوينو</button>
+            </div>
             <div class="cat-scroll" id="paletteContainer"></div>
+            <div class="sidebar-footer"><a class="save-before-leave" href="https://volt-ai.std24341059.workers.dev/" target="_top" rel="noopener noreferrer">← العودة إلى VoltAI</a></div>
         </aside>
 
+        <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
         <main class="canvas-area" id="canvasArea" onclick="handleCanvasBgClick()">
             <div id="workspaceStage">
                 <div class="din-rail-layer" id="dinRailLayer">
@@ -429,6 +552,15 @@
                 </div>
                 <div class="live-line-body" id="liveLineCanvasBody"></div>
             </section>
+            <div class="shared-banner" id="sharedCircuitBanner"><span>تم تحميل دائرة مشتركة؛ لن تُحفظ محلياً حتى تعدّلها أو تحفظها.</span><button type="button" aria-label="إغلاق" onclick="this.parentElement.classList.remove('open')">×</button></div>
+            <div class="empty-state" id="emptyStateCard">
+                <h2>مساحة تصميم هندسي</h2><p>ابدأ دائرة جديدة أو حمّل أحد المخططات السريعة.</p>
+                <div class="empty-actions">
+                    <button class="t-btn" onclick="startQuickPreset('dol')">تشغيل مباشر DOL</button>
+                    <button class="t-btn" onclick="startQuickPreset('star')">ستار–دلتا (Star-Delta)</button>
+                    <button class="t-btn" onclick="startQuickPreset('water')">خزان ماء بـ PLC</button>
+                </div>
+            </div>
 
             <div class="floating-wire-bar" onclick="event.stopPropagation()">
                 <span style="font-size:0.69rem;color:var(--text-muted);font-weight:700;">السلك:</span>
@@ -475,6 +607,7 @@
                     <button class="t-btn" style="height:26px;padding:0 7px;" onclick="duplicateSelectedNode()" title="نسخ العنصر">نسخ</button>
                     <button class="t-btn" style="height:26px;padding:0 7px;" onclick="renameSelectedNode()">تسمية</button>
                     <button class="t-btn" style="height:26px;padding:0 7px;color:#f87171;border-color:#7f1d1d;" onclick="deleteSelectedNode()">حذف</button>
+                    <button class="t-btn repair-all-btn" id="repairAllBtn" style="height:26px;padding:0 7px;display:none;" onclick="repairAllNodes()">إصلاح الكل</button>
                 </div>
             </div>
 
@@ -525,8 +658,10 @@
             <button class="dock-trigger" id="trig-arduino" onclick="openDock('arduino')">الأردوينو</button>
             <button class="dock-trigger" id="trig-bom" onclick="openDock('bom')">الكميات والتكلفة</button>
         </div>
+        <div class="bottom-meta" id="bottomMetadata">
+            <span id="boardCounts">عناصر: 0 · أسلاك: 0</span><span class="autosave-dot">● محفوظ</span>
+        </div>
         <div style="display:flex;align-items:center;gap:8px;">
-            <span id="simStatusText" style="font-size:0.7rem;color:var(--text-muted);white-space:nowrap;">الوضع: جاهز</span>
             <span class="copyright-badge">© جميع الحقوق محفوظة لدى المهندس منتظر عون</span>
         </div>
     </footer>
@@ -1045,6 +1180,7 @@
         };
 
         let nodes = [], wires = [], historyStack = [], nodeSeq = 0;
+        let sharedCircuitLoaded = false;
         let pendingPort = null, selectedNodeId = null, selectedWireId = null;
         let currentWireColor = '#ef4444', currentWireGauge = '1.5';
         let isRunning = false, nodesLocked = false, simInterval = null;
@@ -1082,9 +1218,13 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
                     nodes, wires, nodeSeq, tankLevel, sewageLevel,
-                    totalRunningHours, totalEnergyKwh, customLadderRungs, productionLine
+                    totalRunningHours, totalEnergyKwh, customLadderRungs, productionLine, arduinoCode
                 }));
-            } catch (e) {}
+                if (sharedCircuitLoaded) {
+                    sharedCircuitLoaded = false;
+                    document.getElementById('sharedCircuitBanner')?.classList.remove('open');
+                }
+            } catch (e) { showProbeReading('تعذر حفظ المشروع محلياً؛ تحقق من مساحة التخزين.'); }
         }
 
         function encodeUtf8Base64(str) {
@@ -1101,37 +1241,134 @@
             return new TextDecoder().decode(bytes);
         }
 
+        const MAX_PROJECT_BYTES = 2 * 1024 * 1024;
+        const SAFE_ID = /^[a-zA-Z0-9_-]{1,32}$/;
+        const NODE_KEYS = new Set(['id','type','x','y','rot','tag','swState','selPos','analogVal','timerMax','tripAmp','vfdHz','linkMode','timerSec','timerDone','tripped','energized','running','damaged','pressed','q0','q1','d7','servoOn','faultLit','voltVal','ampVal','freqVal','hoursVal','kwhVal','reading','lcdText','freqVal','hoursVal']);
+        const WIRE_KEYS = new Set(['id','fromNode','fromPort','toNode','toPort','color','gauge','energized','shortCircuit','overheated']);
+        const PRODUCTION_KEYS = new Set(['presetKey','name','hasPlc','conveyorRunning','fillingActive','cappingActive','hopperLevel','s1Detected','s2Detected','prodCount','beltOffset','capStroke','aiExplanation','generatedStCode']);
+        const finiteClamped = (value, fallback, min, max) => {
+            const number = Number(value);
+            return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+        };
+        function sanitizeProjectData(data) {
+            if (!data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray(data.nodes) || !Array.isArray(data.wires || [])) throw new Error('Invalid project schema');
+            if (data.nodes.length > 200 || (data.wires || []).length > 500) throw new Error('Project limits exceeded');
+            const validTypes = new Set(CATEGORIES.flatMap(category => category.items.map(item => item.type)));
+            const seenIds = new Set();
+            const safeNodes = data.nodes.filter(node => node && typeof node === 'object' && !Array.isArray(node)
+                && typeof node.id === 'string' && SAFE_ID.test(node.id) && !['__proto__','constructor','prototype'].includes(node.id) && !seenIds.has(node.id)
+                && typeof node.type === 'string' && validTypes.has(node.type));
+            const nodesOut = safeNodes.map((node, index) => {
+                seenIds.add(node.id);
+                const out = {};
+                Object.keys(node).forEach(key => { if (NODE_KEYS.has(key) && !['__proto__','constructor','prototype'].includes(key)) out[key] = node[key]; });
+                out.id = node.id;
+                out.type = node.type;
+                out.x = finiteClamped(node.x, 0, 0, 2600);
+                out.y = finiteClamped(node.y, 0, 0, 2600);
+                out.rot = finiteClamped(node.rot, 0, 0, 359);
+                out.tag = String(node.tag ?? defaultTagFor(node.type, index + 1)).replace(/[<>"'&]/g, '').slice(0, 40);
+                out.analogVal = finiteClamped(node.analogVal, 50, 0, 100);
+                out.timerMax = finiteClamped(node.timerMax, 5, 1, 60);
+                out.tripAmp = finiteClamped(node.tripAmp, 25, 1, 100);
+                out.vfdHz = finiteClamped(node.vfdHz, 50, 10, 60);
+                out.selPos = Math.round(finiteClamped(node.selPos, 0, 0, 4));
+                out.timerSec = finiteClamped(node.timerSec, out.timerMax, 0, 60);
+                if (!['STAR','DELTA','OPEN'].includes(out.linkMode)) out.linkMode = 'STAR';
+                ['swState','timerDone','tripped','energized','running','damaged','pressed','q0','q1','d7','servoOn','faultLit'].forEach(key => { if (key in out) out[key] = Boolean(out[key]); });
+                ['voltVal','ampVal','freqVal','hoursVal','kwhVal','reading','lcdText'].forEach(key => { if (key in out) out[key] = String(out[key]).replace(/[<>"'&]/g, '').slice(0, 120); });
+                return out;
+            });
+            const nodeIds = new Set(nodesOut.map(node => node.id));
+            const wireIds = new Set();
+            const wiresOut = (data.wires || []).filter(wire => wire && typeof wire === 'object' && !Array.isArray(wire)
+                && typeof wire.id === 'string' && SAFE_ID.test(wire.id)
+                && !['__proto__','constructor','prototype'].includes(wire.id)
+                && !wireIds.has(wire.id)
+                && nodeIds.has(wire.fromNode) && nodeIds.has(wire.toNode)
+                && /^#[0-9a-fA-F]{3,8}$/.test(wire.color || '#ef4444')
+                && Object.hasOwn(WIRE_AMPACITY, String(wire.gauge)))
+                .map(wire => {
+                    wireIds.add(wire.id);
+                    const fromDef = getCompDef(nodesOut.find(node => node.id === wire.fromNode)?.type);
+                    const toDef = getCompDef(nodesOut.find(node => node.id === wire.toNode)?.type);
+                    if (!fromDef?.ports.some(port => port.id === wire.fromPort) || !toDef?.ports.some(port => port.id === wire.toPort)) return null;
+                    const out = {};
+                    Object.keys(wire).forEach(key => { if (WIRE_KEYS.has(key) && !['__proto__','constructor','prototype'].includes(key)) out[key] = wire[key]; });
+                    return { ...out, id: wire.id, color: wire.color || '#ef4444', gauge: String(wire.gauge || '1.5'),
+                        energized: Boolean(wire.energized), shortCircuit: Boolean(wire.shortCircuit), overheated: Boolean(wire.overheated) };
+                }).filter(Boolean);
+            const production = {};
+            if (data.productionLine && typeof data.productionLine === 'object' && !Array.isArray(data.productionLine)) {
+                Object.keys(data.productionLine).forEach(key => { if (PRODUCTION_KEYS.has(key)) production[key] = data.productionLine[key]; });
+            }
+            if (production.presetKey && !Object.hasOwn(PRODUCTION_LINES_LIBRARY, production.presetKey)) delete production.presetKey;
+            if ('name' in production) production.name = String(production.name).slice(0, 120);
+            if ('aiExplanation' in production) production.aiExplanation = String(production.aiExplanation).slice(0, 2000);
+            if ('generatedStCode' in production) production.generatedStCode = String(production.generatedStCode).slice(0, 100000);
+            production.hopperLevel = finiteClamped(production.hopperLevel, 85, 0, 100);
+            production.prodCount = finiteClamped(production.prodCount, 0, 0, 1000000000);
+            production.beltOffset = finiteClamped(production.beltOffset, 0, 0, 40);
+            production.capStroke = finiteClamped(production.capStroke, 0, 0, 1);
+            ['hasPlc','conveyorRunning','fillingActive','cappingActive','s1Detected','s2Detected'].forEach(key => { if (key in production) production[key] = Boolean(production[key]); });
+            const rungs = Array.isArray(data.customLadderRungs) ? data.customLadderRungs.slice(0, 200).map(rung => {
+                if (!rung || typeof rung !== 'object') return null;
+                const rungOut = {};
+                ['id','title','in1','in2','coil'].forEach(key => { if (typeof rung[key] === 'string') rungOut[key] = rung[key].slice(0, 100); });
+                ['type1','type2'].forEach(key => { rungOut[key] = rung[key] === 'NC' ? 'NC' : 'NO'; });
+                rungOut.live = Boolean(rung.live);
+                return rungOut;
+            }).filter(Boolean) : null;
+            return {
+                nodes: nodesOut, wires: wiresOut,
+                nodeSeq: Math.round(finiteClamped(data.nodeSeq, nodesOut.length, 0, 1000000)),
+                tankLevel: finiteClamped(data.tankLevel, 49, 0, 100),
+                sewageLevel: finiteClamped(data.sewageLevel, 58, 0, 100),
+                totalRunningHours: finiteClamped(data.totalRunningHours, 142, 0, 100000000),
+                totalEnergyKwh: finiteClamped(data.totalEnergyKwh, 124.8, 0, 100000000),
+                productionLine: production,
+                customLadderRungs: rungs,
+                arduinoCode: typeof data.arduinoCode === 'string' ? data.arduinoCode.slice(0, 100000) : null
+            };
+        }
+        function parseProjectPayload(text) {
+            if (typeof text !== 'string' || new TextEncoder().encode(text).length > MAX_PROJECT_BYTES) throw new Error('Project exceeds 2 MB');
+            return sanitizeProjectData(JSON.parse(text));
+        }
+        function applyProjectData(data) {
+            nodes = data.nodes;
+            wires = data.wires;
+            nodeSeq = data.nodeSeq;
+            tankLevel = data.tankLevel;
+            sewageLevel = data.sewageLevel;
+            totalRunningHours = data.totalRunningHours;
+            totalEnergyKwh = data.totalEnergyKwh;
+            if (data.customLadderRungs) customLadderRungs = data.customLadderRungs;
+            if (data.arduinoCode !== null) arduinoCode = data.arduinoCode;
+            if (Object.keys(data.productionLine).length) productionLine = { ...productionLine, ...data.productionLine };
+            nodes.forEach(node => { node.pressed = false; node.damaged = Boolean(node.damaged); });
+        }
+
         function loadFromUrlOrStorage() {
-            try {
-                const hash = window.location.hash;
-                if (hash && hash.startsWith('#circuit=')) {
-                    const encoded = hash.replace('#circuit=', '');
-                    const d = JSON.parse(decodeUtf8Base64(encoded));
-                    if (d && Array.isArray(d.nodes) && d.nodes.length > 0) {
-                        nodes = d.nodes; wires = d.wires || []; nodeSeq = d.nodeSeq || nodes.length;
-                        nodes.forEach(n => { n.pressed = false; n.damaged = false; });
-                        renderAllNodes();
-                        return true;
-                    }
-                }
-            } catch (e) {}
+            const hash = window.location.hash;
+            if (hash.startsWith('#circuit=')) {
+                try {
+                    const encoded = hash.slice('#circuit='.length);
+                    if (encoded.length > Math.ceil(MAX_PROJECT_BYTES * 1.4)) throw new Error('Shared project exceeds 2 MB');
+                    applyProjectData(parseProjectPayload(decodeUtf8Base64(encoded)));
+                    sharedCircuitLoaded = true;
+                    document.getElementById('sharedCircuitBanner').classList.add('open');
+                    renderAllNodes();
+                    return true;
+                } catch (error) { showProbeReading('رابط الدائرة غير صالح أو يتجاوز الحد المسموح.'); }
+            }
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return false;
-                const d = JSON.parse(raw);
-                if (d && Array.isArray(d.nodes) && d.nodes.length > 0) {
-                    nodes = d.nodes; wires = d.wires || []; nodeSeq = d.nodeSeq || nodes.length;
-                    tankLevel = d.tankLevel !== undefined ? d.tankLevel : 49;
-                    sewageLevel = d.sewageLevel !== undefined ? d.sewageLevel : 58;
-                    if (d.totalRunningHours !== undefined) totalRunningHours = d.totalRunningHours;
-                    if (d.totalEnergyKwh !== undefined) totalEnergyKwh = d.totalEnergyKwh;
-                    if (Array.isArray(d.customLadderRungs)) customLadderRungs = d.customLadderRungs;
-                    if (d.productionLine) productionLine = { ...productionLine, ...d.productionLine };
-                    nodes.forEach(n => { n.pressed = false; n.damaged = false; });
-                    renderAllNodes();
-                    return true;
-                }
-            } catch (e) {}
+                applyProjectData(parseProjectPayload(raw));
+                renderAllNodes();
+                return nodes.length > 0;
+            } catch (error) { showProbeReading('تعذر استعادة المشروع المحفوظ؛ البيانات غير صالحة.'); }
             return false;
         }
 
@@ -1156,20 +1393,17 @@
         function importProjectJson(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
+            if (file.size > MAX_PROJECT_BYTES) { alert('حجم ملف المشروع يتجاوز 2 MB.'); event.target.value = ''; return; }
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
-                    const d = JSON.parse(e.target.result);
-                    if (!d || !Array.isArray(d.nodes)) throw new Error('Invalid');
+                    const d = parseProjectPayload(e.target.result);
                     stopSimulation(); saveHistory();
-                    nodes = d.nodes; wires = d.wires || []; nodeSeq = d.nodeSeq || nodes.length;
-                    if (Array.isArray(d.customLadderRungs)) customLadderRungs = d.customLadderRungs;
-                    if (typeof d.arduinoCode === 'string') arduinoCode = d.arduinoCode;
-                    if (d.productionLine) productionLine = { ...productionLine, ...d.productionLine };
-                    nodes.forEach(n => { n.pressed = false; n.damaged = false; });
+                    applyProjectData(d); sharedCircuitLoaded = false;
+                    document.getElementById('sharedCircuitBanner').classList.remove('open');
                     renderAllNodes(); saveToLocalStorage(); fitToScreen();
                     showProbeReading('تم استيراد الدائرة بنجاح!');
-                } catch (err) { alert('ملف المشروع غير صالح.'); }
+                } catch (err) { alert('ملف المشروع غير صالح أو يتجاوز الحدود المسموحة.'); }
                 event.target.value = '';
             };
             reader.readAsText(file);
@@ -1182,8 +1416,13 @@
                 const b64 = encodeUtf8Base64(JSON.stringify(compact));
                 const url = window.location.origin + window.location.pathname + '#circuit=' + b64;
                 window.location.hash = 'circuit=' + b64;
-                if (navigator.clipboard) navigator.clipboard.writeText(url);
-                showProbeReading('تم نسخ رابط مشاركة الدائرة إلى الحافظة بنجاح!');
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(url)
+                            .then(() => showProbeReading('تم نسخ رابط مشاركة الدائرة إلى الحافظة بنجاح!'))
+                            .catch(() => showProbeReading('تم إنشاء الرابط؛ انسخه من شريط العنوان لمشاركته.'));
+                    } else showProbeReading('تم إنشاء الرابط؛ انسخه من شريط العنوان لمشاركته.');
+                } catch (clipboardError) { showProbeReading('تم إنشاء الرابط؛ انسخه من شريط العنوان لمشاركته.'); }
             } catch (e) { alert('تعذر إنشاء الرابط.'); }
         }
 
@@ -1284,7 +1523,12 @@
             nodesLocked = !nodesLocked;
             document.getElementById('lockMenuStatus').textContent = nodesLocked ? 'مقفل' : 'غير مقفل';
         }
-        function toggleSidebar() { document.getElementById('compSidebar').classList.toggle('collapsed'); }
+        function toggleSidebar() {
+            const sidebar = document.getElementById('compSidebar');
+            sidebar.classList.toggle('collapsed');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (backdrop) backdrop.classList.toggle('open', window.innerWidth <= 768 && !sidebar.classList.contains('collapsed'));
+        }
 
         function buildPalette() {
             const container = document.getElementById('paletteContainer');
@@ -1292,13 +1536,16 @@
             CATEGORIES.forEach((cat, idx) => {
                 const grp = document.createElement('div');
                 grp.className = 'cat-group';
-                grp.innerHTML = `<div class="cat-header" onclick="this.nextElementSibling.classList.toggle('closed')"><span><span class="cat-dot" style="background:${cat.color};"></span>${cat.name}</span><span>▾</span></div><div class="cat-items ${idx > 1 ? 'closed' : ''}"></div>`;
+                grp.innerHTML = `<div class="cat-header" role="button" tabindex="0" aria-expanded="${idx <= 1}" onclick="this.nextElementSibling.classList.toggle('closed');this.setAttribute('aria-expanded',!this.nextElementSibling.classList.contains('closed'))"><span><span class="cat-dot" style="background:${cat.color};"></span>${cat.name}</span><span class="cat-count">${cat.items.length}</span><span class="cat-chevron">⌄</span></div><div class="cat-items ${idx > 1 ? 'closed' : ''}"></div>`;
                 const list = grp.querySelector('.cat-items');
                 cat.items.forEach(item => {
                     const row = document.createElement('div');
                     row.className = 'palette-item';
-                    row.dataset.label = item.label.toLowerCase();
-                    row.innerHTML = `<div class="palette-thumb">${item.render({ id: 'prev' })}</div><span>${item.label}</span>`;
+                    row.dataset.label = `${item.label} ${item.type}`.toLowerCase();
+                    row.innerHTML = `<div class="palette-thumb">${item.render({ id: 'prev' })}</div><span class="palette-copy"><span>${escapeHtml(item.label)}</span><small>${escapeHtml(item.type)}</small></span>`;
+                    row.querySelectorAll('*').forEach(el => [...el.attributes].forEach(attr => {
+                        if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+                    }));
                     row.onclick = () => addComponent(item.type);
                     list.appendChild(row);
                 });
@@ -1306,19 +1553,21 @@
             });
         }
 
+        let activePaletteFilter = '';
         function filterPalette() {
             const q = document.getElementById('compSearch').value.trim().toLowerCase();
             document.querySelectorAll('.cat-group').forEach(g => {
                 let any = false;
                 const list = g.querySelector('.cat-items');
                 g.querySelectorAll('.palette-item').forEach(it => {
-                    const m = !q || it.dataset.label.includes(q);
+                    const m = (!q || it.dataset.label.includes(q)) && (!activePaletteFilter || it.dataset.label.includes(activePaletteFilter));
                     it.style.display = m ? 'flex' : 'none';
                     if (m) any = true;
                 });
                 g.style.display = any ? 'block' : 'none';
                 if (q && any) list.classList.remove('closed');
             });
+            document.querySelectorAll('.filter-chip').forEach(chip => chip.classList.toggle('active', chip.dataset.filter === activePaletteFilter));
         }
 
         function getCompDef(type) {
@@ -1340,61 +1589,162 @@
             return `-X${seq}`;
         }
 
-        function addComponent(type, customX, customY, customTag) {
-            saveHistory(); nodeSeq++;
+        function createComponentNode(type, customX, customY, customTag) {
+            if (!getCompDef(type) || nodes.length >= 200) {
+                if (nodes.length >= 200) showProbeReading('الحد الأقصى هو 200 عنصر لكل مشروع.');
+                return null;
+            }
+            let id;
+            do { nodeSeq++; id = 'n_' + nodeSeq; } while (nodes.some(node => node.id === id));
             const area = document.getElementById('canvasArea');
             const x = customX !== undefined ? customX : Math.round(((area.clientWidth || 320) * 0.25 - panX) / zoomScale) + (nodeSeq % 4) * 28;
             const y = customY !== undefined ? customY : Math.round(((area.clientHeight || 400) * 0.25 - panY) / zoomScale) + (nodeSeq % 4) * 28;
             const node = {
-                id: 'n_' + nodeSeq, type, x, y, rot: 0,
-                tag: customTag || defaultTagFor(type, nodeSeq),
+                id, type, x, y, rot: 0,
+                tag: String(customTag || defaultTagFor(type, nodeSeq)).replace(/[<>"'&]/g, '').slice(0, 40),
                 swState: type === 'ATS_GRID', selPos: 0, analogVal: 50,
                 timerMax: 5.0, timerSec: 5.0, tripAmp: 25, vfdHz: 50, linkMode: 'STAR',
                 tripped: false, energized: false, running: false, damaged: false,
                 q0: false, q1: false, d7: false, servoOn: false
             };
             snapToDinRail(node);
-            nodes.push(node);
-            renderAllNodes();
-            saveToLocalStorage();
-            if (window.innerWidth <= 768) document.getElementById('compSidebar').classList.add('collapsed');
             return node;
         }
 
+        function addComponent(type, customX, customY, customTag) {
+            const node = createComponentNode(type, customX, customY, customTag);
+            if (!node) return null;
+            saveHistory();
+            nodes.push(node);
+            renderAllNodes();
+            saveToLocalStorage();
+            if (window.innerWidth <= 768) {
+                document.getElementById('compSidebar').classList.add('collapsed');
+                document.getElementById('sidebarBackdrop').classList.remove('open');
+            }
+            return node;
+        }
+
+        function delegateDynamicMarkup(root) {
+            root.querySelectorAll('[onclick],[onpointerdown],[oninput],[onchange]').forEach(el => {
+                const handler = el.getAttribute('onclick') || el.getAttribute('onpointerdown') || el.getAttribute('oninput') || el.getAttribute('onchange') || '';
+                const match = handler.match(/^(?:pressButton\(event,\s*'([^']+)',\s*true\)|toggleSwitchState\('([^']+)'\)|toggleBreaker\('([^']+)'\)|cycleSelector\('([^']+)',\s*(\d+)\)|setAnalogVal\('([^']+)',\s*this\.value\)|cycleTerminalLinks\('([^']+)'\)|handlePortClick\(event,\s*'([^']+)',\s*'([^']+)'\)|updateNodeProp\('([^']+)','(timerMax|tripAmp|vfdHz|analogVal)',parseFloat\(this\.value\)\)|repairNode\('([^']+)'\))/);
+                ['onclick','onpointerdown','oninput','onchange'].forEach(name => el.removeAttribute(name));
+                if (!match) return;
+                const [pressId, switchId, breakerId, selectorId, selectorMax, analogId, linkId, portNodeId, portId, propNodeId, propKey, repairId] = match.slice(1);
+                if (pressId) { el.dataset.action = 'press'; el.dataset.nodeId = pressId; }
+                else if (switchId) { el.dataset.action = 'switch'; el.dataset.nodeId = switchId; }
+                else if (breakerId) { el.dataset.action = 'breaker'; el.dataset.nodeId = breakerId; }
+                else if (selectorId) { el.dataset.action = 'selector'; el.dataset.nodeId = selectorId; el.dataset.maxPos = selectorMax; }
+                else if (analogId) { el.dataset.action = 'analog'; el.dataset.nodeId = analogId; }
+                else if (linkId) { el.dataset.action = 'links'; el.dataset.nodeId = linkId; }
+                else if (portNodeId) { el.dataset.action = 'port'; el.dataset.nodeId = portNodeId; el.dataset.portId = portId; }
+                else if (propNodeId) { el.dataset.action = 'prop'; el.dataset.nodeId = propNodeId; el.dataset.propKey = propKey; }
+                else if (repairId) { el.dataset.action = 'repair'; el.dataset.nodeId = repairId; }
+            });
+        }
+        function setSafeMarkup(element, markup) {
+            const template = document.createElement('template');
+            template.innerHTML = markup;
+            delegateDynamicMarkup(template.content);
+            element.replaceChildren(template.content);
+        }
+
+        document.addEventListener('pointerdown', event => {
+            const el = event.target.closest('[data-action]');
+            if (el?.dataset.action === 'press') pressButton(event, el.dataset.nodeId, true);
+        });
+        document.addEventListener('click', event => {
+            const el = event.target.closest('[data-action]');
+            if (!el) return;
+            const { action, nodeId, portId, maxPos } = el.dataset;
+            if (action === 'press') { event.preventDefault(); return; }
+            if (action === 'switch') toggleSwitchState(nodeId);
+            else if (action === 'breaker') toggleBreaker(nodeId);
+            else if (action === 'selector') cycleSelector(nodeId, Number(maxPos));
+            else if (action === 'links') cycleTerminalLinks(nodeId);
+            else if (action === 'port') handlePortClick(event, nodeId, portId);
+            else if (action === 'repair') repairNode(nodeId);
+        });
+        document.addEventListener('input', event => {
+            const el = event.target.closest('[data-action="analog"],[data-action="prop"]');
+            if (!el) return;
+            if (el.dataset.action === 'analog') setAnalogVal(el.dataset.nodeId, el.value, true);
+            else if (el.dataset.propKey === 'vfdHz' || el.dataset.propKey === 'analogVal') updateNodeProp(el.dataset.nodeId, el.dataset.propKey, Number(el.value), true);
+            if (el.dataset.action === 'analog' && el.closest('#propDynamicCtrl')) {
+                const output = el.nextElementSibling;
+                if (output) output.textContent = el.value;
+            } else if (el.dataset.action === 'prop' && (el.dataset.propKey === 'vfdHz' || el.dataset.propKey === 'analogVal')) {
+                const output = el.nextElementSibling;
+                if (output) output.textContent = el.dataset.propKey === 'vfdHz' ? `${el.value}Hz` : el.value;
+            }
+        });
+        document.addEventListener('change', event => {
+            const el = event.target.closest('[data-action="prop"],[data-action="analog"]');
+            if (!el) return;
+            if (el.dataset.action === 'prop') updateNodeProp(el.dataset.nodeId, el.dataset.propKey, Number(el.value));
+            else {
+                setAnalogVal(el.dataset.nodeId, el.value);
+                if (el.matches('input[type="range"]')) el.blur();
+                renderAllNodes();
+            }
+        });
+
         function renderAllNodes() {
             const stage = document.getElementById('workspaceStage');
-            stage.querySelectorAll('.sim-node').forEach(el => el.remove());
+            const existing = new Map([...stage.querySelectorAll('.sim-node')].map(el => [el.id, el]));
+            const retained = new Set();
             nodes.forEach(node => {
                 const def = getCompDef(node.type);
-                if (!def) return;
-                const el = document.createElement('div');
-                el.className = 'sim-node' + (node.id === selectedNodeId ? ' selected-node' : '') + (node.damaged ? ' node-damaged' : '');
-                el.id = node.id;
-                el.style.left = node.x + 'px';
-                el.style.top = node.y + 'px';
-                el.style.transform = `rotate(${node.rot || 0}deg)`;
-
-                const faultHtml = node.damaged ? `<div class="fault-fx">🔥💨</div>` : '';
-                let portsHtml = '';
-                def.ports.forEach(p => {
-                    const isAct = pendingPort && pendingPort.nodeId === node.id && pendingPort.portId === p.id;
-                    const lblTop = p.y < 30 ? -12 : 12;
-                    const lblHtml = p.hideLbl ? '' : `<span class="term-lbl" style="left:${p.x}px;top:${p.y + lblTop}px;transform:translateX(-50%);">${p.id}</span>`;
-                    portsHtml += `<div class="term-port ${isAct ? 'active-pin' : ''}" style="left:${p.x}px;top:${p.y}px;" onclick="handlePortClick(event, '${node.id}', '${p.id}')" title="${node.tag}:${p.id}"></div>${lblHtml}`;
-                });
-                el.innerHTML = faultHtml + def.render(node) + portsHtml;
-                setupNodeDrag(el, node);
-                el.addEventListener('click', (e) => { e.stopPropagation(); selectNode(node.id); });
-                stage.appendChild(el);
+                if (!def || !SAFE_ID.test(node.id)) return;
+                let el = existing.get(node.id);
+                const isNew = !el;
+                if (!el) {
+                    el = document.createElement('div');
+                    el.id = node.id;
+                    el.className = 'sim-node';
+                    setupNodeDrag(el, node);
+                    el.addEventListener('click', event => {
+                        if (event.target.closest('[data-action]')) return;
+                        if (el.dataset.suppressClick === 'true') { delete el.dataset.suppressClick; event.preventDefault(); event.stopPropagation(); return; }
+                        event.stopPropagation(); selectNode(el.id);
+                    });
+                    stage.appendChild(el);
+                }
+                retained.add(node.id);
+                el.classList.toggle('selected-node', node.id === selectedNodeId);
+                el.classList.toggle('node-damaged', Boolean(node.damaged));
+                el.style.left = `${finiteClamped(node.x, 0, 0, 2600)}px`;
+                el.style.top = `${finiteClamped(node.y, 0, 0, 2600)}px`;
+                el.style.transform = `rotate(${finiteClamped(node.rot, 0, 0, 359)}deg)`;
+                const renderKey = JSON.stringify({ node, pendingPort: pendingPort && pendingPort.nodeId === node.id ? pendingPort.portId : null });
+                if (!isNew && el.dataset.renderKey === renderKey) return;
+                if (!isNew && el.contains(document.activeElement) && document.activeElement.matches('input[type="range"]')) return;
+                const faultHtml = node.damaged ? '<div class="fault-fx">🔥💨</div>' : '';
+                const portsHtml = def.ports.map(port => {
+                    const active = pendingPort && pendingPort.nodeId === node.id && pendingPort.portId === port.id;
+                    const lblTop = port.y < 30 ? -12 : 12;
+                    const label = port.hideLbl ? '' : `<span class="term-lbl" style="left:${port.x}px;top:${port.y + lblTop}px;transform:translateX(-50%);">${escapeHtml(port.id)}</span>`;
+                    return `<div class="term-port ${active ? 'active-pin' : ''}" style="left:${port.x}px;top:${port.y}px;" onclick="handlePortClick(event, '${node.id}', '${escapeHtml(port.id)}')" title="${escapeHtml(node.tag)}:${escapeHtml(port.id)}"></div>${label}`;
+                }).join('');
+                setSafeMarkup(el, faultHtml + def.render(node) + portsHtml);
+                el.dataset.renderKey = renderKey;
             });
+            existing.forEach((el, id) => { if (!retained.has(id)) el.remove(); });
             drawWires();
             syncLiveLineCanvasOverlay();
+            const empty = document.getElementById('emptyStateCard');
+            if (empty) empty.style.display = nodes.length ? 'none' : 'block';
+            const counts = document.getElementById('boardCounts');
+            if (counts) counts.textContent = `عناصر: ${nodes.length} · أسلاك: ${wires.length}`;
+            const repairAll = document.getElementById('repairAllBtn');
+            if (repairAll) repairAll.style.display = selectedNodeId && nodes.some(node => node.damaged || node.tripped) ? 'inline-flex' : 'none';
         }
 
         function setupNodeDrag(el, node) {
             let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
             el.addEventListener('pointerdown', (e) => {
-                if (nodesLocked || e.target.closest('.term-port, .push-hit, .toggle-pill, .breaker-hit, input, button')) return;
+                if (nodesLocked || e.target.closest('.term-port, .push-hit, .toggle-pill, .breaker-hit, [data-action], input, button')) return;
                 e.stopPropagation(); dragging = true; moved = false;
                 sx = e.clientX; sy = e.clientY; ox = node.x; oy = node.y;
                 try { el.setPointerCapture(e.pointerId); } catch (err) {}
@@ -1412,8 +1762,18 @@
                 if (dragging) {
                     dragging = false;
                     try { el.releasePointerCapture(e.pointerId); } catch (err) {}
-                    if (moved) { snapToDinRail(node); el.style.left = node.x + 'px'; el.style.top = node.y + 'px'; drawWires(); saveToLocalStorage(); }
+                    if (moved) {
+                        snapToDinRail(node); el.style.left = node.x + 'px'; el.style.top = node.y + 'px';
+                        drawWires(); saveToLocalStorage(); el.dataset.suppressClick = 'true';
+                        setTimeout(() => { delete el.dataset.suppressClick; }, 400);
+                    }
                 }
+            });
+            el.addEventListener('pointercancel', e => {
+                if (!dragging) return;
+                dragging = false;
+                try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+                if (moved) { el.dataset.suppressClick = 'true'; setTimeout(() => { delete el.dataset.suppressClick; }, 400); }
             });
         }
 
@@ -1430,38 +1790,62 @@
             document.getElementById('propActionBtns').style.display = 'flex';
 
             const ctrl = document.getElementById('propDynamicCtrl');
-            ctrl.innerHTML = '';
+            const safeId = escapeHtml(node.id);
+            let controls = '';
             if (node.type === 'TIMER_RELAY') {
-                ctrl.innerHTML = `<span style="font-size:0.7rem;color:#facc15;">الزمن:</span><input type="number" min="1" max="60" step="0.5" value="${node.timerMax || 5}" style="width:52px;background:#0b0e14;color:#fff;border:1px solid #334155;border-radius:5px;padding:2px 4px;font-size:0.74rem;" onchange="updateNodeProp('${node.id}','timerMax',parseFloat(this.value))"><span style="font-size:0.68rem;color:#9ca3af;">ث</span>`;
+                controls = `<span style="font-size:0.7rem;color:#facc15;">الزمن:</span><input data-action="prop" data-node-id="${safeId}" data-prop-key="timerMax" type="number" min="1" max="60" step="0.5" value="${node.timerMax || 5}" style="width:52px;background:#0b0e14;color:#fff;border:1px solid #334155;border-radius:5px;padding:2px 4px;font-size:0.74rem;"><span style="font-size:0.68rem;color:#9ca3af;">ث</span>`;
             } else if (node.type === 'OVERLOAD') {
-                ctrl.innerHTML = `<span style="font-size:0.7rem;color:#fb923c;">تيار الفصل:</span><input type="number" min="1" max="100" step="1" value="${node.tripAmp || 25}" style="width:52px;background:#0b0e14;color:#fff;border:1px solid #334155;border-radius:5px;padding:2px 4px;font-size:0.74rem;" onchange="updateNodeProp('${node.id}','tripAmp',parseFloat(this.value))"><span style="font-size:0.68rem;color:#9ca3af;">A</span>`;
+                controls = `<span style="font-size:0.7rem;color:#fb923c;">تيار الفصل:</span><input data-action="prop" data-node-id="${safeId}" data-prop-key="tripAmp" type="number" min="1" max="100" step="1" value="${node.tripAmp || 25}" style="width:52px;background:#0b0e14;color:#fff;border:1px solid #334155;border-radius:5px;padding:2px 4px;font-size:0.74rem;"><span style="font-size:0.68rem;color:#9ca3af;">A</span>`;
             } else if (node.type === 'VFD_400V') {
-                ctrl.innerHTML = `<span style="font-size:0.7rem;color:#34d399;">التردد:</span><input type="range" min="10" max="60" step="1" value="${node.vfdHz || 50}" style="width:70px;" oninput="updateNodeProp('${node.id}','vfdHz',parseFloat(this.value))"><span style="font-size:0.7rem;color:#34d399;">${node.vfdHz || 50}Hz</span>`;
+                controls = `<span style="font-size:0.7rem;color:#34d399;">التردد:</span><input data-action="prop" data-node-id="${safeId}" data-prop-key="vfdHz" type="range" min="10" max="60" step="1" value="${node.vfdHz || 50}" style="width:70px;"><span style="font-size:0.7rem;color:#34d399;">${node.vfdHz || 50}Hz</span>`;
             } else if (node.type.startsWith('TX_') || node.type === 'HCSR04' || node.type === 'DHT22') {
-                ctrl.innerHTML = `<span style="font-size:0.7rem;color:#38bdf8;">القيمة:</span><input type="range" min="0" max="100" step="1" value="${node.analogVal !== undefined ? node.analogVal : 50}" style="width:75px;" oninput="updateNodeProp('${node.id}','analogVal',parseFloat(this.value))"><span style="font-size:0.7rem;color:#38bdf8;">${node.analogVal !== undefined ? node.analogVal : 50}</span>`;
+                controls = `<span style="font-size:0.7rem;color:#38bdf8;">القيمة:</span><input data-action="prop" data-node-id="${safeId}" data-prop-key="analogVal" type="range" min="0" max="100" step="1" value="${node.analogVal !== undefined ? node.analogVal : 50}" style="width:75px;"><span style="font-size:0.7rem;color:#38bdf8;">${node.analogVal !== undefined ? node.analogVal : 50}</span>`;
             } else if (node.type === 'MOTOR_TERMINAL_BOX') {
-                ctrl.innerHTML = `<button class="t-btn" style="height:26px;" onclick="cycleTerminalLinks('${node.id}')">تبديل الجسر (${node.linkMode || 'STAR'})</button>`;
+                controls = `<button data-action="links" data-node-id="${safeId}" class="t-btn" style="height:26px;">تبديل الجسر (${node.linkMode || 'STAR'})</button>`;
             }
-            if (node.damaged) ctrl.innerHTML += `<button class="t-btn" style="height:26px;background:#10b981;color:#042f2e;border:none;" onclick="repairNode('${node.id}')">إصلاح التلف</button>`;
+            if (node.damaged) controls += `<button data-action="repair" data-node-id="${safeId}" class="t-btn" style="height:26px;background:#10b981;color:#042f2e;border:none;">إصلاح التلف</button>`;
+            ctrl.innerHTML = controls;
             bar.classList.add('open');
         }
 
-        function updateNodeProp(id, key, val) { const n = nodes.find(x => x.id === id); if (n && !isNaN(val)) { n[key] = val; if (key === 'timerMax') n.timerSec = val; renderAllNodes(); saveToLocalStorage(); } }
+        function updateNodeProp(id, key, val, liveOnly) {
+            const n = nodes.find(x => x.id === id);
+            if (!n || !['timerMax','tripAmp','vfdHz','analogVal'].includes(key) || !Number.isFinite(Number(val))) return;
+            const ranges = { timerMax: [1,60], tripAmp: [1,100], vfdHz: [10,60], analogVal: [0,100] };
+            n[key] = finiteClamped(val, n[key] || 0, ...ranges[key]);
+            if (key === 'timerMax') n.timerSec = n[key];
+            renderAllNodes();
+            if (isRunning) evaluateCircuit();
+            if (!liveOnly) saveToLocalStorage();
+        }
         function repairNode(id) { const n = nodes.find(x => x.id === id); if (n) { n.damaged = false; n.tripped = false; n.swState = false; renderAllNodes(); selectNode(id); saveToLocalStorage(); } }
+        function repairAllNodes() {
+            if (!nodes.some(node => node.damaged || node.tripped)) return;
+            saveHistory();
+            nodes.forEach(node => { node.damaged = false; node.tripped = false; });
+            document.getElementById('faultToast').style.display = 'none';
+            document.getElementById('simStatusText').textContent = isRunning ? 'تيار حي' : 'جاهز';
+            document.getElementById('simStatusDot').classList.remove('fault');
+            document.getElementById('simStatusDot').classList.toggle('live', isRunning);
+            renderAllNodes(); if (isRunning) evaluateCircuit(); saveToLocalStorage();
+            if (selectedNodeId) selectNode(selectedNodeId);
+        }
         function rotateSelectedNode() { if (!selectedNodeId) return; saveHistory(); const n = nodes.find(x => x.id === selectedNodeId); if (n) { n.rot = ((n.rot || 0) + 90) % 360; renderAllNodes(); saveToLocalStorage(); } }
         function duplicateSelectedNode() {
             if (!selectedNodeId) return;
             const orig = nodes.find(x => x.id === selectedNodeId);
             if (!orig) return;
-            saveHistory(); nodeSeq++;
-            const copy = { ...orig, id: 'n_' + nodeSeq, x: orig.x + 30, y: orig.y + 30, tag: defaultTagFor(orig.type, nodeSeq), damaged: false, pressed: false };
+            saveHistory();
+            let id;
+            do { nodeSeq++; id = 'n_' + nodeSeq; } while (nodes.some(node => node.id === id));
+            const copy = { ...orig, id, x: orig.x + 30, y: orig.y + 30, tag: defaultTagFor(orig.type, nodeSeq), damaged: false, pressed: false };
             nodes.push(copy); renderAllNodes(); selectNode(copy.id); saveToLocalStorage();
         }
         function renameSelectedNode() {
             if (!selectedNodeId) return;
             const n = nodes.find(x => x.id === selectedNodeId); if (!n) return;
             const t = prompt('أدخل الرمز الهندسي الجديد (مثال: -KM1 أو I0.0):', n.tag);
-            if (t && t.trim()) { saveHistory(); n.tag = t.trim(); renderAllNodes(); selectNode(n.id); saveToLocalStorage(); }
+            if (t && t.trim()) { saveHistory(); n.tag = t.trim().replace(/[<>"'&]/g, '').slice(0, 40); renderAllNodes(); selectNode(n.id); saveToLocalStorage(); }
         }
         function deleteSelectedNode() {
             if (!selectedNodeId) return; saveHistory();
@@ -1491,6 +1875,7 @@
 
         function handlePortClick(e, nodeId, portId) {
             e.stopPropagation();
+            if (wires.length >= 500) { pendingPort = null; showProbeReading('الحد الأقصى هو 500 سلك لكل مشروع.'); return; }
             if (!pendingPort) {
                 pendingPort = { nodeId, portId };
                 document.getElementById('wiringHint').textContent = `اختر الطرف الثاني لـ (${portId})...`;
@@ -1526,7 +1911,10 @@
                 if (!n1 || !n2) return;
                 const p1 = getPortStageCoord(n1, w.fromPort), p2 = getPortStageCoord(n2, w.toPort);
                 const midX = (p1.x + p2.x) / 2;
-                const d = `M ${p1.x} ${p1.y} L ${midX} ${p1.y} L ${midX} ${p2.y} L ${p2.x} ${p2.y}`;
+                const radius = Math.max(0, Math.min(8, Math.abs(midX - p1.x) / 2, Math.abs(midX - p2.x) / 2, Math.abs(p2.y - p1.y) / 2));
+                const d = radius
+                    ? `M ${p1.x} ${p1.y} L ${midX - Math.sign(midX - p1.x) * radius} ${p1.y} Q ${midX} ${p1.y} ${midX} ${p1.y + Math.sign(p2.y - p1.y) * radius} L ${midX} ${p2.y - Math.sign(p2.y - p1.y) * radius} Q ${midX} ${p2.y} ${midX + Math.sign(p2.x - midX) * radius} ${p2.y} L ${p2.x} ${p2.y}`
+                    : `M ${p1.x} ${p1.y} L ${midX} ${p1.y} L ${midX} ${p2.y} L ${p2.x} ${p2.y}`;
                 const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
                 path.setAttribute('d', d);
                 const strokeW = w.gauge === '10.0' ? 5.2 : (w.gauge === '6.0' ? 4.5 : (w.gauge === '4.0' ? 4 : 3.3));
@@ -1550,7 +1938,8 @@
         function showWireInspector(w, n1, n2) {
             const bar = document.getElementById('propBar');
             document.getElementById('propTagBadge').textContent = `${n1.tag}:${w.fromPort} ↔ ${n2.tag}:${w.toPort}`;
-            document.getElementById('propTitle').textContent = `مقطع ${w.gauge || '1.5'} mm² (حد ${WIRE_AMPACITY[w.gauge || '1.5']}A)`;
+            const gauge = Object.hasOwn(WIRE_AMPACITY, w.gauge) ? w.gauge : '1.5';
+            document.getElementById('propTitle').textContent = `مقطع ${gauge} mm² (حد ${WIRE_AMPACITY[gauge]}A)`;
             document.getElementById('propActionBtns').style.display = 'none';
             document.getElementById('propDynamicCtrl').innerHTML = `<button class="t-btn" style="height:26px;color:#f87171;border-color:#7f1d1d;" onclick="deleteSelectedWire()">حذف السلك</button>`;
             bar.classList.add('open');
@@ -1574,8 +1963,9 @@
             e.stopPropagation(); const n = nodes.find(x => x.id === id); if (!n) return;
             n.pressed = down; renderAllNodes(); if (isRunning) evaluateCircuit();
             if (down) {
-                const up = () => { n.pressed = false; renderAllNodes(); if (isRunning) evaluateCircuit(); window.removeEventListener('pointerup', up); };
+                const up = () => { n.pressed = false; renderAllNodes(); if (isRunning) evaluateCircuit(); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
                 window.addEventListener('pointerup', up);
+                window.addEventListener('pointercancel', up);
             }
         }
         function toggleBreaker(id) {
@@ -1599,9 +1989,10 @@
             n.linkMode = order[(order.indexOf(n.linkMode || 'STAR') + 1) % order.length];
             playSoundEffect('clack'); renderAllNodes(); if (isRunning) evaluateCircuit(); saveToLocalStorage();
         }
-        function setAnalogVal(id, val) {
+        function setAnalogVal(id, val, liveOnly) {
             const n = nodes.find(x => x.id === id); if (!n) return;
-            n.analogVal = parseFloat(val); renderAllNodes(); if (isRunning) evaluateCircuit();
+            n.analogVal = finiteClamped(val, n.analogVal ?? 50, 0, 100); renderAllNodes(); if (isRunning) evaluateCircuit();
+            if (!liveOnly) saveToLocalStorage();
         }
     </script>
     <script>
@@ -1617,7 +2008,9 @@
             const btn = document.getElementById('btnRunSim');
             btn.classList.add('run-active');
             btn.innerHTML = `<svg class="svg-ic" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>إيقاف مؤقت</span>`;
-            document.getElementById('simStatusText').textContent = 'الوضع: المحاكاة نشطة (تيار حي)';
+            document.getElementById('simStatusText').textContent = 'تيار حي';
+            document.getElementById('simStatusDot').classList.add('live');
+            document.getElementById('simStatusDot').classList.remove('fault');
             document.getElementById('faultToast').style.display = 'none';
             evaluateCircuit();
             if (simInterval) clearInterval(simInterval);
@@ -1634,7 +2027,8 @@
             const btn = document.getElementById('btnRunSim');
             btn.classList.remove('run-active');
             btn.innerHTML = `<svg class="svg-ic" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>تشغيل</span>`;
-            document.getElementById('simStatusText').textContent = 'الوضع: متوقف';
+            document.getElementById('simStatusText').textContent = 'جاهز';
+            document.getElementById('simStatusDot').classList.remove('live','fault');
             plcAutoLatch = false;
             productionLine.conveyorRunning = false;
             productionLine.fillingActive = false;
@@ -1701,6 +2095,16 @@
         }
 
         function evaluateCircuit() {
+            let unsettled = false;
+            for (let pass = 0; pass < 8; pass++) {
+                unsettled = evaluateCircuitPass();
+                if (!unsettled) break;
+                playSoundEffect('clack');
+            }
+            if (unsettled) renderAllNodes();
+        }
+
+        function evaluateCircuitPass() {
             const adj = {};
             const addEdge = (u, v, wire) => {
                 if (!adj[u]) adj[u] = [];
@@ -1747,9 +2151,12 @@
                     if (n.type === 'KM_4P_40A') { addEdge(`${n.id}:1`, `${n.id}:2`, null); addEdge(`${n.id}:3`, `${n.id}:4`, null); addEdge(`${n.id}:5`, `${n.id}:6`, null); addEdge(`${n.id}:7`, `${n.id}:8`, null); }
                     else { addEdge(`${n.id}:L1`, `${n.id}:T1`, null); addEdge(`${n.id}:L2`, `${n.id}:T2`, null); addEdge(`${n.id}:L3`, `${n.id}:T3`, null); addEdge(`${n.id}:13`, `${n.id}:14`, null); }
                 }
-                if (n.type === 'AUX_2' && n.energized) { addEdge(`${n.id}:53`, `${n.id}:54`, null); addEdge(`${n.id}:61`, `${n.id}:62`, null); }
-                if (n.type === 'AUX_4' && n.energized) { addEdge(`${n.id}:53`, `${n.id}:54`, null); addEdge(`${n.id}:61`, `${n.id}:62`, null); addEdge(`${n.id}:71`, `${n.id}:72`, null); addEdge(`${n.id}:83`, `${n.id}:84`, null); }
-                if (n.type === 'KM_TIMER' && n.energized) { addEdge(`${n.id}:55`, `${n.id}:56`, null); addEdge(`${n.id}:67`, `${n.id}:68`, null); }
+                if (n.type === 'AUX_2') { if (n.energized) addEdge(`${n.id}:53`, `${n.id}:54`, null); else addEdge(`${n.id}:61`, `${n.id}:62`, null); }
+                if (n.type === 'AUX_4') {
+                    if (n.energized) { addEdge(`${n.id}:53`, `${n.id}:54`, null); addEdge(`${n.id}:83`, `${n.id}:84`, null); }
+                    else { addEdge(`${n.id}:61`, `${n.id}:62`, null); addEdge(`${n.id}:71`, `${n.id}:72`, null); }
+                }
+                if (n.type === 'KM_TIMER') { if (n.energized) addEdge(`${n.id}:67`, `${n.id}:68`, null); else addEdge(`${n.id}:55`, `${n.id}:56`, null); }
                 if ((n.type === 'RELAY_2CO' || n.type === 'RELAY_4CO') && n.energized) { addEdge(`${n.id}:11`, `${n.id}:14`, null); addEdge(`${n.id}:21`, `${n.id}:24`, null); }
                 if (n.type === 'TIMER_RELAY') {
                     if (!n.timerDone) addEdge(`${n.id}:15`, `${n.id}:16`, null);
@@ -1793,12 +2200,26 @@
             hotReach.vis.forEach(pin => {
                 if (neuReach.vis.has(pin)) {
                     shortFound = true;
-                    const nid = pin.split(':')[0];
-                    const n = nodes.find(x => x.id === nid);
-                    if (n && (n.type.startsWith('MCB_') || n.type === 'MPCB') && !n.tripped) { n.tripped = true; playSoundEffect('trip'); }
-                    else if (n && !n.type.startsWith('SUPPLY_') && !n.type.startsWith('ATS_')) { n.damaged = true; playSoundEffect('trip'); }
                 }
             });
+            if (shortFound) {
+                const breakers = nodes.filter(n => !n.tripped && (n.type.startsWith('MCB_') || n.type === 'MPCB')
+                    && ['1','2','3','4','5','6','N1','N2'].some(port => hotReach.vis.has(`${n.id}:${port}`) && neuReach.vis.has(`${n.id}:${port}`)));
+                if (breakers.length) {
+                    breakers.forEach(n => { n.tripped = true; });
+                    playSoundEffect('trip');
+                    showFaultBanner('خطر قصر دائرة (Short Circuit)! تم فصل القاطع قبل وصول الضرر إلى بقية العناصر.');
+                    return true;
+                }
+                hotReach.vis.forEach(pin => {
+                    if (!neuReach.vis.has(pin)) return;
+                    const n = nodes.find(x => x.id === pin.split(':')[0]);
+                    if (n && !n.type.startsWith('SUPPLY_') && !n.type.startsWith('ATS_') && !(n.type.startsWith('MCB_') || n.type === 'MPCB')) {
+                        n.damaged = true;
+                        playSoundEffect('trip');
+                    }
+                });
+            }
 
             wires.forEach(w => {
                 const pA = `${w.fromNode}:${w.fromPort}`, pB = `${w.toNode}:${w.toPort}`;
@@ -1807,7 +2228,7 @@
                 if (isHot && isNeu) { w.shortCircuit = true; shortFound = true; }
                 else if (isHot || isNeu) {
                     w.energized = true;
-                    const ampacity = WIRE_AMPACITY[w.gauge || '1.5'] || 16;
+                    const ampacity = Object.hasOwn(WIRE_AMPACITY, w.gauge) ? WIRE_AMPACITY[w.gauge] : 16;
                     const hasHeavyLoad = nodes.some(n => (n.type === 'KM_3P_95A' || n.type === 'MOTOR_SD' || n.type === 'MOTOR_PTC' || n.type === 'VALVE_PUMP_UNIT' || n.type === 'HEATER_FAN') && n.running);
                     if (hasHeavyLoad && ampacity <= 16) { w.overheated = true; overheatFound = true; }
                 }
@@ -1823,11 +2244,19 @@
                     const prev = !!n.energized;
                     const hasA1 = hotReach.vis.has(`${n.id}:A1`) || hotReach.vis.has(`${n.id}:VCC`) || hotReach.vis.has(`${n.id}:53`) || hotReach.vis.has(`${n.id}:55`);
                     const hasA2 = neuReach.vis.has(`${n.id}:A2`) || neuReach.vis.has(`${n.id}:GND`) || neuReach.vis.has(`${n.id}:54`) || neuReach.vis.has(`${n.id}:56`);
-                    n.energized = (hasA1 && hasA2) || (hasA1 && n.type === 'RELAY_5V');
+                    n.energized = hasA1 && hasA2;
                     if (n.energized !== prev) anyCoilChanged = true;
                 }
-                if (n.type === 'PHASE_RELAY') n.energized = hotReach.vis.has(`${n.id}:L1`) && hotReach.vis.has(`${n.id}:L2`);
-                if (n.type === 'PTC_RELAY' || n.type === 'SAFETY_RELAY') n.energized = hotReach.vis.has(`${n.id}:A1`) && neuReach.vis.has(`${n.id}:A2`);
+                if (n.type === 'PHASE_RELAY') {
+                    const prev = !!n.energized;
+                    n.energized = hotReach.vis.has(`${n.id}:L1`) && hotReach.vis.has(`${n.id}:L2`) && hotReach.vis.has(`${n.id}:L3`);
+                    if (n.energized !== prev) anyCoilChanged = true;
+                }
+                if (n.type === 'PTC_RELAY' || n.type === 'SAFETY_RELAY') {
+                    const prev = !!n.energized;
+                    n.energized = hotReach.vis.has(`${n.id}:A1`) && neuReach.vis.has(`${n.id}:A2`);
+                    if (n.energized !== prev) anyCoilChanged = true;
+                }
                 if (n.type === 'LAMP_GREEN' || n.type === 'LAMP_RED' || n.type === 'LED_220' || n.type === 'HEATER_FAN' || n.type === 'SOCKET_16A') n.energized = hotReach.vis.has(`${n.id}:X1`) || hotReach.vis.has(`${n.id}:L`) || hotReach.vis.has(`${n.id}:ANODE`);
                 if (n.type === 'BUZZER' || n.type === 'SIREN') {
                     n.energized = hotReach.vis.has(`${n.id}:X1`) || hotReach.vis.has(`${n.id}:L`);
@@ -1843,7 +2272,7 @@
                     n.faultLit = hotReach.vis.has(`${n.id}:R`);
                 }
                 if (n.type === 'SERVO_MOTOR') n.servoOn = hotReach.vis.has(`${n.id}:PWM`);
-                if (n.type === 'VOLTMETER') n.voltVal = (hotReach.vis.has(`${n.id}:V1`) || hotReach.vis.has(`${n.id}:V2`)) ? '400 V' : '0 V';
+                if (n.type === 'VOLTMETER') n.voltVal = (hotReach.vis.has(`${n.id}:V1`) && hotReach.vis.has(`${n.id}:V2`)) ? '400 V' : '0 V';
                 if (n.type === 'AMMETER') {
                     const mRun = nodes.some(m => (m.type.startsWith('MOTOR_') || m.type === 'VALVE_PUMP_UNIT' || m.type === 'PUMP_1P') && m.running);
                     n.ampVal = mRun ? '18.4 A' : '0.0 A';
@@ -1868,17 +2297,57 @@
                     n.d7 = d2 || tankLevel < 85;
                 }
             });
+            customLadderRungs.forEach(rung => {
+                const symbolLive = input => {
+                    if (input === 'M0.0') return plcAutoLatch;
+                    if (input === 'Q0.0') return nodes.some(n => n.q0);
+                    if (input === 'Q0.1') return nodes.some(n => n.q1);
+                    return nodes.some(n => ['PLC_8DI_4DO','PLC_14IO','PLC_24IO','S7_1200_PLC'].includes(n.type) && hotReach.vis.has(`${n.id}:${input}`));
+                };
+                const first = rung.type1 === 'NC' ? !symbolLive(rung.in1) : symbolLive(rung.in1);
+                const second = rung.type2 === 'NC' ? !symbolLive(rung.in2) : symbolLive(rung.in2);
+                rung.live = first && second;
+            });
+            if (document.getElementById('trig-plc')?.classList.contains('active')) renderPlcDock(document.getElementById('dockBody'));
 
             const sampleVal = nodes.some(n => n.running) ? (50 + 35 * Math.sin(scopePhaseTick * 0.45)) : (hotReach.vis.size > 0 ? 18 : 0);
             scopePhaseTick++;
             scopeHistory.push(Math.max(0, Math.min(100, sampleVal)));
             if (scopeHistory.length > 40) scopeHistory.shift();
 
-            if (anyCoilChanged) { playSoundEffect('clack'); evaluateCircuit(); return; }
+            if (anyCoilChanged) return true;
             renderAllNodes();
+            return false;
         }
 
-        function showFaultBanner(msg) { const t = document.getElementById('faultToast'); t.innerHTML = `<strong>⚠️ تنبيه هندسي:</strong> ${msg}`; t.style.display = 'block'; }
+        function positionFaultToast() {
+            const toast = document.getElementById('faultToast');
+            if (window.innerWidth <= 768) {
+                const canvas = document.getElementById('canvasArea').getBoundingClientRect();
+                const overlay = document.getElementById('liveLineOverlay').getBoundingClientRect();
+                toast.style.top = `${Math.max(100, overlay.bottom - canvas.top + 10)}px`;
+                toast.style.bottom = 'auto';
+            } else {
+                toast.style.top = '54px';
+                toast.style.bottom = 'auto';
+            }
+        }
+        function showFaultBanner(msg) {
+            const toast = document.getElementById('faultToast');
+            toast.replaceChildren();
+            const text = document.createElement('span');
+            text.textContent = `⚠️ تنبيه هندسي: ${msg}`;
+            document.getElementById('simStatusText').textContent = 'عطل';
+            document.getElementById('simStatusDot').classList.remove('live');
+            document.getElementById('simStatusDot').classList.add('fault');
+            const close = document.createElement('button');
+            close.type = 'button'; close.className = 'fault-close'; close.setAttribute('aria-label', 'إغلاق التنبيه');
+            close.textContent = '×';
+            close.addEventListener('click', () => { toast.style.display = 'none'; });
+            toast.append(text, close);
+            toast.style.display = 'flex';
+            positionFaultToast();
+        }
         function runFaultDiagnostics() {
             if (!isRunning) startSimulation(); else evaluateCircuit();
             const hasShort = wires.some(w => w.shortCircuit), hasOverheat = wires.some(w => w.overheated), hasDmg = nodes.some(n => n.damaged), hasTripped = nodes.some(n => n.tripped);
@@ -1893,19 +2362,32 @@
             const km = nodes.find(n => n.type.startsWith('KM_'));
             const motor = nodes.find(n => n.type === 'MOTOR_SD' || n.type === 'MOTOR_PTC' || n.type === 'VALVE_PUMP_UNIT' || n.type === 'PUMP_1P');
             const startBtn = nodes.find(n => n.type === 'BTN_START');
-            const stopBtn = nodes.find(n => n.type === 'BTN_STOP');
+            const stopBtn = nodes.find(n => n.type === 'BTN_STOP' || n.type === 'BTN_DUAL');
+            const overload = nodes.find(n => n.type === 'OVERLOAD');
             const addW = (n1, p1, n2, p2, color, gauge) => {
-                if (!n1 || !n2) return;
-                if (!wires.some(w => w.fromNode === n1.id && w.fromPort === p1 && w.toNode === n2.id && w.toPort === p2)) {
+                if (!n1 || !n2 || wires.length >= 500) return;
+                if (!wires.some(w => (w.fromNode === n1.id && w.fromPort === p1 && w.toNode === n2.id && w.toPort === p2)
+                    || (w.fromNode === n2.id && w.fromPort === p2 && w.toNode === n1.id && w.toPort === p1))) {
                     wires.push({ id: 'w_auto_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), fromNode: n1.id, fromPort: p1, toNode: n2.id, toPort: p2, color, gauge: gauge || '2.5', energized: false, shortCircuit: false, overheated: false });
                 }
             };
-            if (pwr && mcb) { addW(pwr, 'L1', mcb, '1', '#ef4444', '4.0'); addW(pwr, 'L2', mcb, '3', '#eab308', '4.0'); addW(pwr, 'L3', mcb, '5', '#3b82f6', '4.0'); }
+            const sourceL1 = pwr && (pwr.type === 'SUPPLY_3P' || pwr.type === 'CAT_GENSET' ? 'L1' : 'L');
+            const sourceNeutral = pwr && 'N';
+            if (pwr && mcb) { addW(pwr, sourceL1, mcb, '1', '#ef4444', '4.0'); if (mcb.type !== 'MCB_1P') { addW(pwr, 'L2', mcb, '3', '#eab308', '4.0'); addW(pwr, 'L3', mcb, '5', '#3b82f6', '4.0'); } }
             if (mcb && km) { addW(mcb, '2', km, 'L1', '#ef4444', '4.0'); addW(mcb, '4', km, 'L2', '#eab308', '4.0'); addW(mcb, '6', km, 'L3', '#3b82f6', '4.0'); }
             if (km && motor) { addW(km, 'T1', motor, 'U1', '#ef4444', '4.0'); addW(km, 'T2', motor, 'V1', '#eab308', '4.0'); addW(km, 'T3', motor, 'W1', '#3b82f6', '4.0'); }
-            if (pwr && startBtn && km) { addW(pwr, 'L1', startBtn, '3', '#ef4444', '1.5'); addW(startBtn, '4', km, 'A1', '#10b981', '1.5'); }
-            if (km && pwr) addW(km, 'A2', pwr, 'N', '#38bdf8', '1.5');
-            if (stopBtn && km) addW(stopBtn, '1', km, 'A1', '#ef4444', '1.5');
+            if (mcb && overload && stopBtn && startBtn && km) {
+                addW(mcb, '2', overload, '95', '#ef4444', '1.5');
+                addW(overload, '96', stopBtn, '1', '#ef4444', '1.5');
+                addW(stopBtn, '2', startBtn, '3', '#ef4444', '1.5');
+                addW(startBtn, '3', km, '13', '#10b981', '1.5');
+                addW(startBtn, '4', km, '14', '#10b981', '1.5');
+                addW(startBtn, '4', km, 'A1', '#10b981', '1.5');
+            } else if (pwr && startBtn && km) {
+                addW(pwr, sourceL1, startBtn, '3', '#ef4444', '1.5');
+                addW(startBtn, '4', km, 'A1', '#10b981', '1.5');
+            }
+            if (km && pwr) addW(km, 'A2', pwr, sourceNeutral, '#38bdf8', '1.5');
             renderAllNodes(); saveToLocalStorage();
             if (isRunning) evaluateCircuit();
             showProbeReading('تم التوصيل التلقائي لدائرة القوة والتحكم بنجاح!');
@@ -1914,8 +2396,42 @@
         function clearWorkspace() {
             if (!confirm('هل تريد مسح جميع العناصر والأسلاك من اللوحة؟')) return;
             stopSimulation(); saveHistory(); nodes = []; wires = []; activeChallengeGoal = null;
+            plcAutoLatch = false;
+            productionLine.prodCount = 0;
+            productionLine.beltOffset = 0;
+            productionLine.conveyorRunning = false;
+            productionLine.fillingActive = false;
+            productionLine.cappingActive = false;
+            document.getElementById('faultToast').style.display = 'none';
             document.getElementById('propBar').classList.remove('open');
             renderAllNodes(); saveToLocalStorage();
+        }
+
+        function startQuickPreset(key) {
+            const presets = {
+                dol: [
+                    ['SUPPLY_3P','-G1'], ['MCB_3P','-Q1'], ['OVERLOAD','-F1'],
+                    ['BTN_STOP','-S0'], ['BTN_START','-S1'], ['KM_3P_12A','-KM1'], ['MOTOR_SD','-M1']
+                ],
+                star: [
+                    ['SUPPLY_3P','-G1'], ['MCB_3P','-Q1'], ['OVERLOAD','-F1'],
+                    ['BTN_STOP','-S0'], ['BTN_START','-S1'], ['KM_3P_12A','-KM1'],
+                    ['KM_3P_12A','-KM2'], ['KM_3P_12A','-KM3'], ['TIMER_RELAY','-KT1'], ['MOTOR_SD','-M1']
+                ],
+                water: [
+                    ['S7_1200_PLC','-PLC1'], ['PUMP_1P','-P1'], ['TX_LEVEL_420','-LT1'],
+                    ['FLOAT_SW','-FL1'], ['MCB_1P','-Q1'], ['LAMP_GREEN','-H1']
+                ]
+            };
+            const selected = presets[key];
+            if (!selected) return;
+            saveHistory();
+            selected.forEach(([type, tag], index) => {
+                const node = createComponentNode(type, 100 + (index % 4) * 170, 110 + Math.floor(index / 4) * 150, tag);
+                if (node) nodes.push(node);
+            });
+            renderAllNodes(); saveToLocalStorage(); fitToScreen();
+            showProbeReading('تم تحميل مخطط البداية؛ استخدم التوصيل الذكي أو ابدأ التوصيل يدوياً.');
         }
 
         /* =========================================================
@@ -1926,22 +2442,27 @@
             const bodyEl = document.getElementById('liveLineCanvasBody');
             if (!titleEl || !bodyEl) return;
 
-            const preset = PRODUCTION_LINES_LIBRARY[productionLine.presetKey] || PRODUCTION_LINES_LIBRARY.FILL_CAP_PLC;
-            titleEl.textContent = `${productionLine.name} (${productionLine.hasPlc ? 'PLC' : 'كلاسيك'})`;
+            const preset = Object.hasOwn(PRODUCTION_LINES_LIBRARY, productionLine.presetKey)
+                ? PRODUCTION_LINES_LIBRARY[productionLine.presetKey] : PRODUCTION_LINES_LIBRARY.FILL_CAP_PLC;
+            titleEl.textContent = window.innerWidth <= 768 && document.getElementById('liveLineOverlay').classList.contains('mobile-collapsed')
+                ? 'مخطط الخط ●' : `${productionLine.name} (${productionLine.hasPlc ? 'PLC' : 'كلاسيك'})`;
 
             const beltActive = productionLine.conveyorRunning || productionLine.fillingActive || productionLine.cappingActive;
             const capY = productionLine.cappingActive ? 42 : 26;
+            const beltOffset = finiteClamped(productionLine.beltOffset, 0, 0, 40);
+            const hopperLevel = finiteClamped(productionLine.hopperLevel, 85, 0, 100);
+            const prodCount = Math.round(finiteClamped(productionLine.prodCount, 0, 0, 1000000000));
 
             bodyEl.innerHTML = `
                 <svg width="100%" height="122" viewBox="0 0 294 122" style="background:#070b13;border:1px solid #1e293b;border-radius:8px;display:block;">
                     <defs>
-                        <pattern id="liveBeltPat" width="16" height="8" patternUnits="userSpaceOnUse" patternTransform="translate(${productionLine.beltOffset},0)">
+                        <pattern id="liveBeltPat" width="16" height="8" patternUnits="userSpaceOnUse" patternTransform="translate(${beltOffset},0)">
                             <rect width="8" height="8" fill="#334155"/><rect x="8" width="8" height="8" fill="#1e293b"/>
                         </pattern>
                     </defs>
                     <!-- Hopper / Tank -->
                     <rect x="112" y="6" width="52" height="24" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
-                    <rect x="114" y="${30 - Math.max(4, productionLine.hopperLevel * 0.22)}" width="48" height="${Math.max(4, productionLine.hopperLevel * 0.22)}" fill="#0284c7" opacity="0.65"/>
+                    <rect x="114" y="${30 - Math.max(4, hopperLevel * 0.22)}" width="48" height="${Math.max(4, hopperLevel * 0.22)}" fill="#0284c7" opacity="0.65"/>
                     <text x="138" y="18" fill="#e0f2fe" font-size="6.5" font-weight="bold" text-anchor="middle">${productionLine.hasPlc ? 'PLC VALVES' : 'KT1 / KM1'}</text>
                     <!-- Nozzle & Capper -->
                     <rect x="134" y="30" width="8" height="12" fill="${productionLine.fillingActive ? '#22c55e' : '#64748b'}"/>
@@ -1955,7 +2476,7 @@
                     <rect x="10" y="101" width="274" height="16" rx="4" fill="#111827"/>
                     <text x="18" y="112" fill="${beltActive ? '#34d399' : '#94a3b8'}" font-size="7.2" font-weight="bold">${beltActive ? '● RUNNING' : '○ STANDBY'}</text>
                     <text x="147" y="112" fill="#facc15" font-size="7.2" font-weight="bold" text-anchor="middle">${productionLine.fillingActive ? preset.stage2 : (productionLine.s1Detected ? preset.stage1 : 'BELT FLOW')}</text>
-                    <text x="276" y="112" fill="#38bdf8" font-size="7.2" font-weight="bold" text-anchor="end">${preset.metricLabel}: ${productionLine.prodCount}</text>
+                    <text x="276" y="112" fill="#38bdf8" font-size="7.2" font-weight="bold" text-anchor="end">${preset.metricLabel}: ${prodCount}</text>
                 </svg>
                 <div style="display:flex;gap:5px;margin-top:6px;">
                     <button class="live-line-mini-btn" style="flex:1;background:#059669;color:#fff;border:none;padding:4px;" onclick="toggleLineQuickPulse()">نبضة حساس / تشغيل</button>
@@ -1973,7 +2494,7 @@
         }
 
         function selectLinePreset(key) {
-            const p = PRODUCTION_LINES_LIBRARY[key];
+            const p = Object.hasOwn(PRODUCTION_LINES_LIBRARY, key) ? PRODUCTION_LINES_LIBRARY[key] : null;
             if (!p) return;
             productionLine.presetKey = p.key;
             productionLine.name = p.title;
@@ -1990,21 +2511,24 @@
         }
 
         function spawnPresetComponentsToCanvas(key) {
-            const p = PRODUCTION_LINES_LIBRARY[key];
+            const p = Object.hasOwn(PRODUCTION_LINES_LIBRARY, key) ? PRODUCTION_LINES_LIBRARY[key] : null;
             if (!p) return;
             selectLinePreset(key);
             saveHistory();
             const startX = 120, startY = 120;
             p.elements.forEach((el, idx) => {
                 const col = idx % 2, row = Math.floor(idx / 2);
-                addComponent(el.type, startX + col * 210, startY + row * 145, el.tag);
+                const node = createComponentNode(el.type, startX + col * 210, startY + row * 145, el.tag);
+                if (node) nodes.push(node);
             });
+            renderAllNodes(); saveToLocalStorage();
             fitToScreen();
             showProbeReading(`تمت إضافة عناصر خط "${p.title}" إلى اللوحة!`);
         }
 
         function renderProductionLinesDock(box) {
-            const p = PRODUCTION_LINES_LIBRARY[productionLine.presetKey] || PRODUCTION_LINES_LIBRARY.FILL_CAP_PLC;
+            const p = Object.hasOwn(PRODUCTION_LINES_LIBRARY, productionLine.presetKey)
+                ? PRODUCTION_LINES_LIBRARY[productionLine.presetKey] : PRODUCTION_LINES_LIBRARY.FILL_CAP_PLC;
             const cardsHtml = Object.values(PRODUCTION_LINES_LIBRARY).map(item => `
                 <button class="preset-card-btn ${item.key === productionLine.presetKey ? 'selected' : ''}" onclick="selectLinePreset('${item.key}')">
                     <span>${item.title}</span>
@@ -2112,8 +2636,10 @@
             productionLine.hasPlc = lastAiPlan.hasPlc;
             productionLine.generatedStCode = lastAiPlan.code;
             lastAiPlan.components.forEach((c, idx) => {
-                addComponent(c.type, 110 + (idx % 3) * 195, 110 + Math.floor(idx / 3) * 145, c.tag);
+                const node = createComponentNode(c.type, 110 + (idx % 3) * 195, 110 + Math.floor(idx / 3) * 145, c.tag);
+                if (node) nodes.push(node);
             });
+            renderAllNodes(); saveToLocalStorage();
             syncLiveLineCanvasOverlay();
             fitToScreen();
             showProbeReading('تم تطبيق مخطط خط الإنتاج على اللوحة بنجاح!');
@@ -2177,7 +2703,7 @@
                 { id: 'c2', title: 'تحدي 2: مراقبة مستوى الخزان عبر PLC ومضخة', hint: 'أضف PLC + مضخة + حساس مستوى، وراقب تغير المستوى.' },
                 { id: 'c3', title: 'تحدي 3: اختبار فصل القاطع عند القصر', hint: 'اربط خطاً حياً مع بارد عبر قاطع، ولاحظ استجابة الحماية.' }
             ];
-            box.innerHTML = list.map(c => `<div class="challenge-card"><div><strong>${c.title}</strong><div style="font-size:0.72rem;color:var(--text-muted);">${c.hint}</div></div><button class="t-btn" onclick="activeChallengeGoal='${c.id}';showProbeReading('تم تفعيل ${c.title}');">ابدأ</button></div>`).join('');
+            box.innerHTML = list.map(c => `<div class="challenge-card"><div><strong>${escapeHtml(c.title)}</strong><div style="font-size:0.72rem;color:var(--text-muted);">${escapeHtml(c.hint)}</div></div><button class="t-btn" onclick="activeChallengeGoal='${escapeHtml(c.id)}';showProbeReading('تم تفعيل ${escapeHtml(c.title)}');">ابدأ</button></div>`).join('');
         }
 
         function renderProcessDock(box) {
@@ -2190,18 +2716,18 @@
         }
 
         function renderArduinoDock(box) {
-            box.innerHTML = `<textarea id="ardCodeArea" style="width:100%;height:165px;background:var(--bg-canvas);color:#38bdf8;border:1px solid var(--panel-border);border-radius:8px;padding:8px;font-family:monospace;font-size:0.74rem;direction:ltr;text-align:left;">${escapeHtml(arduinoCode)}</textarea><div style="margin-top:6px;display:flex;gap:6px;"><button class="t-btn" onclick="arduinoCode=document.getElementById('ardCodeArea').value;showProbeReading('تم حفظ كود الأردوينو بنجاح!');">حفظ الكود</button></div>`;
+            box.innerHTML = `<textarea id="ardCodeArea" style="width:100%;height:165px;background:var(--bg-canvas);color:#38bdf8;border:1px solid var(--panel-border);border-radius:8px;padding:8px;font-family:monospace;font-size:0.74rem;direction:ltr;text-align:left;">${escapeHtml(arduinoCode)}</textarea><div style="margin-top:6px;display:flex;gap:6px;"><button class="t-btn" onclick="arduinoCode=document.getElementById('ardCodeArea').value;saveToLocalStorage();showProbeReading('تم حفظ كود الأردوينو بنجاح!');">حفظ الكود</button></div>`;
         }
 
         function renderBomDock(box) {
-            const counts = {};
-            nodes.forEach(n => { counts[n.type] = (counts[n.type] || 0) + 1; });
+            const counts = new Map();
+            nodes.forEach(n => counts.set(n.type, (counts.get(n.type) || 0) + 1));
             let total = 0;
-            const rows = Object.entries(counts).map(([type, qty]) => {
+            const rows = [...counts.entries()].map(([type, qty]) => {
                 const def = getCompDef(type);
-                const price = UNIT_PRICES_USD[type] || 15;
+                const price = Object.hasOwn(UNIT_PRICES_USD, type) ? UNIT_PRICES_USD[type] : 15;
                 const sub = price * qty; total += sub;
-                return `<tr><td>${def ? def.label : type}</td><td>${qty}</td><td>$${price}</td><td>$${sub}</td></tr>`;
+                return `<tr><td>${escapeHtml(def ? def.label : type)}</td><td>${qty}</td><td>$${price}</td><td>$${sub}</td></tr>`;
             }).join('');
             box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>إجمالي التكلفة التقديرية: $${total}</strong><button class="t-btn" onclick="openPrintReport()">طباعة / تقرير هندسي</button></div><table class="bom-table"><thead><tr><th>العنصر</th><th>العدد</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>${rows || '<tr><td colspan="4">لا توجد عناصر على اللوحة بعد.</td></tr>'}</tbody></table>`;
         }
@@ -2214,37 +2740,38 @@
                 const card = document.createElement('div');
                 card.className = 'hmi-item';
                 if (n.type === 'BTN_START' || n.type === 'BTN_STOP') {
-                    card.innerHTML = `<span class="yellow-tag">${escapeHtml(n.tag)}</span><span style="font-size:0.7rem;">${def ? def.label : n.type}</span><button class="t-btn" style="height:26px;" onpointerdown="pressButton(event,'${n.id}',true)">ضغط</button>`;
+                    setSafeMarkup(card, `<span class="yellow-tag">${escapeHtml(n.tag)}</span><span style="font-size:0.7rem;">${def ? def.label : n.type}</span><button class="t-btn" style="height:26px;" onpointerdown="pressButton(event,'${n.id}',true)">ضغط</button>`);
                 } else if (n.type === 'E_STOP' || n.type === 'SW_0_1' || n.type === 'CAT_GENSET' || n.type === 'ATS_GRID' || n.type === 'ATS_GEN') {
-                    card.innerHTML = `<span class="yellow-tag">${escapeHtml(n.tag)}</span><span style="font-size:0.7rem;">${def ? def.label : n.type}</span><button class="toggle-pill" onclick="toggleSwitchState('${n.id}');openHmiDoor();">${n.swState ? 'ON / ACTIVE' : 'OFF / IDLE'}</button>`;
+                    setSafeMarkup(card, `<span class="yellow-tag">${escapeHtml(n.tag)}</span><span style="font-size:0.7rem;">${def ? def.label : n.type}</span><button class="toggle-pill" onclick="toggleSwitchState('${n.id}');openHmiDoor();">${n.swState ? 'ON / ACTIVE' : 'OFF / IDLE'}</button>`);
                 } else if (n.type.startsWith('LAMP_') || n.type === 'LED_220' || n.type.startsWith('MOTOR_') || n.type === 'PUMP_1P' || n.type === 'VALVE_PUMP_UNIT') {
                     const active = n.energized || n.running;
-                    card.innerHTML = `<span class="yellow-tag">${escapeHtml(n.tag)}</span><span style="font-size:0.7rem;">${def ? def.label : n.type}</span><span style="padding:3px 8px;border-radius:99px;font-size:0.66rem;font-weight:800;background:${active ? '#10b981' : '#334155'};color:${active ? '#042f2e' : '#cbd5e1'};">${active ? 'نشط' : 'متوقف'}</span>`;
+                    setSafeMarkup(card, `<span class="yellow-tag">${escapeHtml(n.tag)}</span><span style="font-size:0.7rem;">${def ? def.label : n.type}</span><span style="padding:3px 8px;border-radius:99px;font-size:0.66rem;font-weight:800;background:${active ? '#10b981' : '#334155'};color:${active ? '#042f2e' : '#cbd5e1'};">${active ? 'نشط' : 'متوقف'}</span>`);
                 }
                 if (card.innerHTML) grid.appendChild(card);
             });
             if (!grid.innerHTML) grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;">أضف أزراراً أو مفاتيح أو مصابيح أو محركات لعرضها على باب اللوحة HMI.</div>';
+            delegateDynamicMarkup(grid);
             document.getElementById('hmiModal').classList.add('open');
         }
         function closeHmiDoor() { document.getElementById('hmiModal').classList.remove('open'); }
 
         function openPrintReport() {
-            const counts = {};
-            nodes.forEach(n => { counts[n.type] = (counts[n.type] || 0) + 1; });
+            const counts = new Map();
+            nodes.forEach(n => counts.set(n.type, (counts.get(n.type) || 0) + 1));
             let total = 0;
-            const rows = Object.entries(counts).map(([type, qty]) => {
+            const rows = [...counts.entries()].map(([type, qty]) => {
                 const def = getCompDef(type);
-                const price = UNIT_PRICES_USD[type] || 15;
+                const price = Object.hasOwn(UNIT_PRICES_USD, type) ? UNIT_PRICES_USD[type] : 15;
                 const sub = price * qty; total += sub;
-                return `<tr><td>${def ? def.label : type}</td><td>${qty}</td><td>$${price}</td><td>$${sub}</td></tr>`;
+                return `<tr><td>${escapeHtml(def ? def.label : type)}</td><td>${qty}</td><td>$${price}</td><td>$${sub}</td></tr>`;
             }).join('');
             document.getElementById('printSheetContent').innerHTML = `
                 <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:10px;">
-                    <div><h2>تقرير الدائرة وخط الإنتاج — VoltAI Studio Pro</h2><p style="font-size:0.8rem;color:#475569;">المهندس منتظر عون — عدد العناصر: ${nodes.length} | عدد الأسلاك: ${wires.length}</p></div>
+                    <div><h2>VoltAI Studio Pro · تقرير هندسي</h2><p style="font-size:0.8rem;color:#475569;">المهندس منتظر عون · ${new Date().toLocaleDateString('ar')} · عناصر: ${nodes.length} · أسلاك: ${wires.length}</p></div>
                     <div class="no-print" style="display:flex;gap:6px;"><button onclick="window.print()" style="padding:6px 12px;background:#0284c7;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">طباعة</button><button onclick="document.getElementById('printModal').classList.remove('open')" style="padding:6px 12px;background:#e2e8f0;color:#0f172a;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">إغلاق</button></div>
                 </div>
                 <table><thead><tr><th>العنصر</th><th>الكمية</th><th>السعر التقديري</th><th>الإجمالي</th></tr></thead><tbody>${rows || '<tr><td colspan="4">لا توجد عناصر</td></tr>'}</tbody></table>
-                <p style="font-weight:bold;">الإجمالي التقديري: $${total}</p>
+                <p style="font-weight:bold;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;">الإجمالي التقديري: $${total}</p>
                 <p style="margin-top:14px;font-size:0.78rem;color:#475569;">جميع الحقوق محفوظة لدى المهندس منتظر عون</p>`;
             document.getElementById('printModal').classList.add('open');
         }
@@ -2257,6 +2784,80 @@
         });
 
         buildPalette();
+        document.querySelectorAll('.filter-chip').forEach(chip => chip.addEventListener('click', () => {
+            activePaletteFilter = chip.dataset.filter || '';
+            filterPalette();
+        }));
+        document.querySelectorAll('.save-before-leave, .back-voltai-btn').forEach(link => {
+            link.addEventListener('click', () => saveToLocalStorage());
+        });
+        const dockIconPaths = {
+            lines: 'M3 17h18M5 17V8h5v9M14 17V5h5v12',
+            ai: 'M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3m0-14-3 3m-8 8-3 3',
+            scope: 'M3 12h4l3-7 4 14 3-7h4',
+            challenges: 'M12 3 2.8 20h18.4L12 3zm0 6v5m0 3v.1',
+            process: 'M4 5h16v14H4zM7 15c2-3 4 3 6 0s4-3 5 0',
+            plc: 'M4 5h16v14H4zM8 9h3m2 0h3m-8 6h3m2 0h3',
+            arduino: 'M7 7h10v10H7zM3 10h4m10 0h4M3 14h4m10 0h4',
+            bom: 'M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5'
+        };
+        document.querySelectorAll('.dock-trigger').forEach(button => {
+            const key = button.id.replace('trig-', '');
+            const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            icon.setAttribute('class', 'svg-ic'); icon.setAttribute('viewBox', '0 0 24 24');
+            icon.setAttribute('fill', 'none'); icon.setAttribute('stroke', 'currentColor');
+            icon.setAttribute('stroke-width', '1.8'); icon.setAttribute('stroke-linecap', 'round');
+            icon.setAttribute('stroke-linejoin', 'round');
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', dockIconPaths[key] || 'M5 5h14v14H5z');
+            icon.appendChild(path); button.prepend(icon);
+        });
+        const menuIconPaths = [
+            'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+            'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2',
+            'M7 7h10v10H7zM12 2v4m0 12v4',
+            'M7 11V7a5 5 0 0 1 10 0v4m-12 0h14v10H5z',
+            'M4 10v4h4l5 4V6l-5 4H4zm13-1a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12',
+            'M12 3v12m-5-5 5 5 5-5M4 20h16',
+            'M12 15V3m-5 5 5-5 5 5M4 20h16',
+            'M14 4h6v6m0-6-9 9M9 7H4v13h13v-5',
+            'M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3'
+        ];
+        document.querySelectorAll('.more-menu-item').forEach((button, index) => {
+            const label = button.querySelector('span:first-child');
+            if (!label) return;
+            const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            icon.setAttribute('class', 'svg-ic'); icon.setAttribute('viewBox', '0 0 24 24');
+            icon.setAttribute('fill', 'none'); icon.setAttribute('stroke', 'currentColor');
+            icon.setAttribute('stroke-width', '1.8'); icon.setAttribute('stroke-linecap', 'round');
+            icon.setAttribute('stroke-linejoin', 'round');
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', menuIconPaths[index] || 'M5 5h14v14H5z');
+            icon.prepend(path); label.prepend(icon);
+        });
+        const mobileOverlay = document.getElementById('liveLineOverlay');
+        if (window.innerWidth <= 768) {
+            document.getElementById('compSidebar').classList.add('collapsed');
+            mobileOverlay.classList.add('mobile-collapsed');
+            document.getElementById('liveLineTitle').textContent = 'مخطط الخط ●';
+        }
+        mobileOverlay.querySelector('.live-line-head').addEventListener('click', () => {
+            if (window.innerWidth > 768) return;
+            mobileOverlay.classList.toggle('mobile-collapsed');
+            document.getElementById('liveLineTitle').textContent = mobileOverlay.classList.contains('mobile-collapsed')
+                ? 'مخطط الخط ●' : `${productionLine.name} (${productionLine.hasPlc ? 'PLC' : 'كلاسيك'})`;
+            if (document.getElementById('faultToast').style.display !== 'none') positionFaultToast();
+        });
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                document.getElementById('sidebarBackdrop').classList.remove('open');
+                mobileOverlay.classList.remove('mobile-collapsed');
+            } else {
+                mobileOverlay.classList.add('mobile-collapsed');
+                document.getElementById('liveLineTitle').textContent = 'مخطط الخط ●';
+                if (!document.getElementById('compSidebar').classList.contains('collapsed')) document.getElementById('sidebarBackdrop').classList.add('open');
+            }
+        });
         setupCanvasPanAndPinch();
         if (!loadFromUrlOrStorage()) {
             addComponent('S7_1200_PLC', 130, 120, '-PLC1');
