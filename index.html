@@ -273,7 +273,8 @@
         .hmi-cabinet::before { content:""; position:absolute; inset:6px; border:1px solid rgba(255,255,255,.25); border-radius:9px; pointer-events:none; }
         .hmi-grid { box-shadow:inset 0 5px 16px #0008; }
         .hmi-item { box-shadow:inset 0 1px 3px #fff2,0 3px 8px #0007; }
-        .more-menu-pop { border-color:var(--panel-border); backdrop-filter:blur(16px); }
+        .more-menu-pop { position:fixed; top:0; left:0; width:min(280px,calc(100vw - 16px)); max-height:70vh; overflow-y:auto; z-index:9999; border-color:var(--panel-border); backdrop-filter:blur(16px); }
+        .more-menu-pop.open { display:flex; }
         .more-menu-item { border-radius:6px; border-bottom:1px solid var(--panel-border); background:transparent; }
         .more-menu-item:hover { background:rgba(59,130,246,.1); }
         .more-menu-item > span:last-child:not(:first-child) { background:rgba(148,163,184,.12); border:1px solid var(--panel-border); color:var(--text-muted); border-radius:99px; padding:2px 6px; font-size:.62rem; }
@@ -294,6 +295,7 @@
             --panel-border: rgba(148, 163, 184, 0.14);
             --accent: #10b981;
             --accent-blue: #3b82f6;
+            --warning-text: #f59e0b;
         }
         body.light-blueprint {
             --bg-canvas: #edf2f7;
@@ -303,6 +305,7 @@
             --panel-border: rgba(51, 65, 85, 0.22);
             --text-main: #172033;
             --text-muted: #475569;
+            --warning-text: #78350f;
         }
         * { font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s ease; }
         code, pre, .yellow-tag, .term-lbl, .ladder-rung, .gauge-select, .sim-node text { font-family: 'JetBrains Mono', monospace; }
@@ -320,6 +323,16 @@
         .brand-wordmark { color: var(--text-muted); font: 700 .68rem 'JetBrains Mono', monospace; padding: 5px 8px; border: 1px solid var(--panel-border); border-radius: 999px; white-space: nowrap; }
         .floating-wire-bar { top: 10px; left: 50%; transform: translateX(-50%); background: var(--panel-bg); backdrop-filter: blur(12px); border-radius: 999px; }
         .live-line-overlay { top:56px; left:auto; right:10px; background: var(--panel-bg); backdrop-filter: blur(12px); }
+        body.light-blueprint .live-line-head { color:#172033; background:linear-gradient(90deg,rgba(14,116,144,.12),rgba(37,99,235,.1)); border-color:rgba(51,65,85,.2); }
+        body.light-blueprint .live-line-mini-btn { color:#e0f2fe; background:#1e293b; }
+        body.light-blueprint .comp-sidebar, body.light-blueprint .zoom-controls, body.light-blueprint .bottom-dock { background:var(--panel-bg); color:var(--text-main); }
+        body.light-blueprint .fault-toast { color:#7f1d1d; border-color:#ef4444; }
+        body.light-blueprint .back-voltai-btn, body.light-blueprint .sidebar-footer a, body.light-blueprint .more-menu-link { color:#1d4ed8; }
+        body.light-blueprint .filter-chip.active { color:#1d4ed8; }
+        body.light-blueprint .dock-trigger.active { color:#047857; }
+        body.light-blueprint .copyright-badge { color:#713f12; background:rgba(217,119,6,.1); border-color:rgba(120,53,15,.35); }
+        body.light-blueprint .z-pct { color:#0369a1; }
+        body.light-blueprint .prop-bar #propDynamicCtrl > span { color:#334155 !important; }
         .fault-toast { top: 54px; left: 50%; transform: translateX(-50%); z-index: 110; background: var(--panel-bg); backdrop-filter: blur(12px); }
         .fault-toast { align-items:center; justify-content:space-between; gap:12px; }
         .fault-close { border:0; background:transparent; color:inherit; font-size:1.2rem; cursor:pointer; padding:0 3px; }
@@ -348,6 +361,19 @@
         .bottom-meta { display:flex; align-items:center; gap:9px; color:var(--text-muted); font-size:.66rem; white-space:nowrap; margin-inline-start:auto; }
         .autosave-dot { color:#10b981; }
         .bottom-bar { background:var(--panel-bg); backdrop-filter:blur(12px); }
+        .prop-bar #propTitle { color:var(--text-main) !important; }
+        body.light-blueprint .gauge-select { color:#78350f; background:#fff7ed; border-color:#d6a64f; }
+        #wiringHint { color:var(--warning-text) !important; }
+        .wiring-banner { position:absolute; top:56px; left:50%; transform:translateX(-50%); display:none; align-items:center; gap:8px; max-width:calc(100% - 16px); padding:5px 8px; border:1px solid rgba(245,158,11,.48); border-radius:9px; background:var(--panel-bg); color:var(--warning-text); box-shadow:0 6px 18px rgba(0,0,0,.24); font-size:.7rem; font-weight:800; white-space:nowrap; z-index:92; }
+        .wiring-banner.open { display:flex; }
+        .canvas-area.wiring-active .live-line-overlay { top:104px; }
+        .wiring-banner button { flex:0 0 auto; border:1px solid var(--panel-border); border-radius:6px; background:var(--panel-elev); color:var(--text-main); padding:2px 7px; font-size:.66rem; font-weight:700; cursor:pointer; }
+        .sim-node,.hw-wrap,.sim-node svg { overflow:visible; }
+        .yellow-tag { width:max-content; max-width:none; white-space:nowrap; overflow:visible; }
+        .term-port.active-pin { box-shadow:0 0 0 3px rgba(59,130,246,.34), inset 0 1px 1px rgba(255,255,255,.65); }
+        .probe-badge { top:0; left:10px; right:10px; max-width:none; width:max-content; max-width:calc(100% - 20px); z-index:115; }
+        .probe-badge.warning { background:var(--panel-bg); color:var(--warning-text); border-color:#f59e0b; }
+        .probe-badge:not(.warning) { left:50%; right:auto; transform:translateX(-50%); }
         .t-btn.ai-magic, .t-btn.auto-wire-btn, .t-btn.hmi-btn, .t-btn.line-btn { background:var(--panel-elev); border:1px solid var(--panel-border); color:var(--text-main); box-shadow:none; }
         @media (max-width:768px) {
             .comp-sidebar { transform:translateX(105%); transition:transform .22s ease; display:flex; }
@@ -363,6 +389,35 @@
             .prop-bar { left:10px; right:10px; bottom:104px; max-width:none; }
             .bottom-meta { display:none; }
             .fault-toast { top:auto; bottom:110px; }
+            .more-menu-pop { width:min(280px,calc(100vw - 16px)); max-height:70vh; }
+            .wiring-banner { top:52px; gap:5px; padding:4px 6px; font-size:.64rem; }
+            .wiring-banner button { padding:2px 6px; }
+            .prop-bar { bottom:calc(54px + 38px + 12px); max-height:96px; padding:5px 6px; gap:4px; }
+            .prop-bar.open { justify-content:flex-start; }
+            .prop-bar { left:8px; right:auto; top:auto; bottom:auto; width:max-content; max-width:calc(100% - 16px); }
+            #propTitle { max-width:min(38vw,145px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+            #propActionBtns { flex:0 0 auto; gap:3px !important; }
+            #propActionBtns .t-btn { padding-inline:5px !important; font-size:.65rem; }
+            .probe-badge { top:0; left:8px; right:8px; max-width:calc(100% - 16px); width:max-content; }
+            .bottom-bar { justify-content:flex-start; gap:0; padding-inline:5px; overscroll-behavior-x:contain; }
+            .bottom-bar > div:first-child { flex:0 0 max-content; }
+            .bottom-bar > div:last-child { display:none !important; }
+            .dock-trigger { flex:0 0 auto; padding:5px 7px; font-size:.68rem; }
+            .top-bar { justify-content:flex-start; overflow-x:auto; scrollbar-width:none; }
+            .top-bar::-webkit-scrollbar { display:none; }
+            .brand-group { flex:0 0 max-content; }
+            .sim-controls { flex:0 0 max-content; overflow:visible; }
+            .t-btn,.transport-status { flex:0 0 auto; }
+        }
+        @media (max-width:390px) {
+            .brand-wordmark { display:none; }
+            .back-voltai-btn { padding-inline:8px; }
+            .top-bar { gap:3px; padding-inline:5px; }
+            .sim-controls,.brand-group { gap:3px; }
+            .t-btn { padding-inline:6px; font-size:.67rem; }
+            .transport-status { padding:3px 4px; font-size:.62rem; }
+            .bottom-bar { height:46px; }
+            .dock-trigger { gap:3px; padding-inline:6px; font-size:.64rem; }
         }
     </style>
 </head>
@@ -371,8 +426,8 @@
     <!-- Global Shared 2.5D Realistic Industrial Materials & Shadows -->
     <svg width="0" height="0" style="position:absolute;pointer-events:none;">
         <defs>
-            <filter id="real-shadow" x="-15%" y="-15%" width="135%" height="135%">
-                <feDropShadow dx="1.5" dy="3" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.55"/>
+            <filter id="real-shadow" x="-40%" y="-40%" width="180%" height="180%">
+                <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#000000" flood-opacity="0.45"/>
             </filter>
             <linearGradient id="mat-chrome" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#f8fafc"/><stop offset="32%" stop-color="#94a3b8"/>
@@ -458,50 +513,50 @@
                 <span>فحص</span>
             </button>
 
-            <div class="more-menu-wrap" onclick="event.stopPropagation()">
-                <button class="t-btn" id="btnMoreTools" onclick="toggleMoreMenu()" title="أدوات إضافية">
+            <div class="more-menu-wrap">
+                <button class="t-btn" id="btnMoreTools" aria-expanded="false" aria-controls="moreMenuPop" onclick="toggleMoreMenu()" title="أدوات إضافية">
                     <span>أدوات ▾</span>
                 </button>
-                <div class="more-menu-pop" id="moreMenuPop">
-                    <button class="more-menu-item" onclick="toggleLiveLineOverlay(); closeMoreMenu();">
-                        <span>مخطط الخط على اللوحة</span>
-                        <span id="liveOverlayStatus">ظاهر</span>
-                    </button>
-                    <button class="more-menu-item" onclick="undoAction(); closeMoreMenu();">
-                        <span>تراجع (Undo)</span><kbd>Ctrl+Z</kbd>
-                    </button>
-                    <button class="more-menu-item" onclick="rotateSelectedNode(); closeMoreMenu();">
-                        <span>تدوير العنصر المحدد</span><kbd>R</kbd>
-                    </button>
-                    <button class="more-menu-item" onclick="toggleLockNodes(); closeMoreMenu();">
-                        <span>قفل تحريك العناصر</span>
-                        <span id="lockMenuStatus">غير مقفل</span>
-                    </button>
-                    <button class="more-menu-item" onclick="toggleSound(); closeMoreMenu();">
-                        <span>الصوت الهندسي</span>
-                        <span id="soundMenuStatus">مفعل</span>
-                    </button>
-                    <button class="more-menu-item" onclick="exportProjectJson(); closeMoreMenu();">
-                        <span>تصدير JSON</span>
-                        <span>⬇</span>
-                    </button>
-                    <button class="more-menu-item" onclick="document.getElementById('importJsonInput').click(); closeMoreMenu();">
-                        <span>استيراد JSON</span>
-                        <span>⬆</span>
-                    </button>
-                    <button class="more-menu-item" onclick="shareCircuitLink(); closeMoreMenu();">
-                        <span>مشاركة الرابط</span>
-                        <span>🔗</span>
-                    </button>
-                    <button class="more-menu-item" style="color:#f87171;" onclick="clearWorkspace(); closeMoreMenu();">
-                        <span>مسح اللوحة</span><kbd>Del</kbd>
-                    </button>
-                    <a class="more-menu-link save-before-leave" href="https://volt-ai.std24341059.workers.dev/" target="_top" rel="noopener noreferrer">العودة إلى موقع VoltAI الرئيسي</a>
-                </div>
             </div>
             <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importProjectJson(event)">
         </div>
     </header>
+    <div class="more-menu-pop" id="moreMenuPop">
+        <button class="more-menu-item" onclick="toggleLiveLineOverlay(); closeMoreMenu();">
+            <span>مخطط الخط على اللوحة</span>
+            <span id="liveOverlayStatus">ظاهر</span>
+        </button>
+        <button class="more-menu-item" onclick="undoAction(); closeMoreMenu();">
+            <span>تراجع (Undo)</span><kbd>Ctrl+Z</kbd>
+        </button>
+        <button class="more-menu-item" onclick="rotateSelectedNode(); closeMoreMenu();">
+            <span>تدوير العنصر المحدد</span><kbd>R</kbd>
+        </button>
+        <button class="more-menu-item" onclick="toggleLockNodes(); closeMoreMenu();">
+            <span>قفل تحريك العناصر</span>
+            <span id="lockMenuStatus">غير مقفل</span>
+        </button>
+        <button class="more-menu-item" onclick="toggleSound(); closeMoreMenu();">
+            <span>الصوت الهندسي</span>
+            <span id="soundMenuStatus">مفعل</span>
+        </button>
+        <button class="more-menu-item" onclick="exportProjectJson(); closeMoreMenu();">
+            <span>تصدير JSON</span>
+            <span>⬇</span>
+        </button>
+        <button class="more-menu-item" onclick="document.getElementById('importJsonInput').click(); closeMoreMenu();">
+            <span>استيراد JSON</span>
+            <span>⬆</span>
+        </button>
+        <button class="more-menu-item" onclick="shareCircuitLink(); closeMoreMenu();">
+            <span>مشاركة الرابط</span>
+            <span>🔗</span>
+        </button>
+        <button class="more-menu-item" style="color:#f87171;" onclick="clearWorkspace(); closeMoreMenu();">
+            <span>مسح اللوحة</span><kbd>Del</kbd>
+        </button>
+        <a class="more-menu-link save-before-leave" href="https://volt-ai.std24341059.workers.dev/" target="_top" rel="noopener noreferrer">العودة إلى موقع VoltAI الرئيسي</a>
+    </div>
 
     <div class="studio-body">
         <aside class="comp-sidebar" id="compSidebar">
@@ -538,7 +593,7 @@
                     <div class="din-rail-bar" style="top: 345px;"></div>
                     <div class="din-rail-bar" style="top: 475px;"></div>
                 </div>
-                <svg id="wiresSvg"></svg>
+                <svg id="wiresSvg" width="2600" height="2600" viewBox="0 0 2600 2600" preserveAspectRatio="none" style="overflow:visible;"></svg>
             </div>
 
             <!-- Live Production Line Diagram Directly on Main Simulation Screen -->
@@ -582,7 +637,9 @@
                 <button class="z-btn" style="width:25px;height:23px;" onclick="document.body.classList.toggle('light-blueprint')" title="تبديل الإضاءة">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
                 </button>
-                <span id="wiringHint" style="font-size:0.68rem;color:#f59e0b;font-weight:700;"></span>
+            </div>
+            <div class="wiring-banner" id="wiringBanner" role="status" aria-live="polite">
+                <span id="wiringHint"></span><button type="button" onclick="cancelWiring()">إلغاء</button>
             </div>
 
             <div class="probe-badge" id="probeBadge" onclick="this.style.display='none'"></div>
@@ -711,11 +768,28 @@
         }
 
         function toggleMoreMenu() {
-            document.getElementById('moreMenuPop').classList.toggle('open');
+            const menu = document.getElementById('moreMenuPop');
+            if (menu.classList.contains('open')) { closeMoreMenu(); return; }
+            menu.classList.add('open');
+            document.getElementById('btnMoreTools').setAttribute('aria-expanded', 'true');
+            positionMoreMenu();
         }
 
         function closeMoreMenu() {
             document.getElementById('moreMenuPop').classList.remove('open');
+            document.getElementById('btnMoreTools').setAttribute('aria-expanded', 'false');
+        }
+
+        function positionMoreMenu() {
+            const menu = document.getElementById('moreMenuPop');
+            if (!menu.classList.contains('open')) return;
+            const anchor = document.getElementById('btnMoreTools').getBoundingClientRect();
+            const margin = 8;
+            const width = Math.min(menu.offsetWidth || 280, window.innerWidth - margin * 2);
+            const left = Math.max(margin, Math.min(anchor.right - width, window.innerWidth - width - margin));
+            const top = Math.max(margin, Math.min(anchor.bottom + 6, window.innerHeight - menu.offsetHeight - margin));
+            menu.style.left = `${left}px`;
+            menu.style.top = `${top}px`;
         }
 
         function toggleLiveLineOverlay() {
@@ -801,14 +875,14 @@
             const active = n && n.swState;
             const tag = escapeHtml((n && n.tag) || '-B1');
             return `
-            <div class="hw-wrap ltr-isolate" onclick="toggleSwitchState('${n.id}')" title="انقر لتفعيل/إلغاء الاستشعار">
+            <div class="hw-wrap ltr-isolate" title="انقر على مؤشر الحساس للتفعيل أو أوقف">
                 <svg width="116" height="72" viewBox="0 0 116 72" filter="url(#real-shadow)">
                     <path d="M22 25 C4 25, 4 56, 26 56 L78 56" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
                     <line x1="22" y1="56" x2="22" y2="63" stroke="#92400e" stroke-width="2"/>
                     <line x1="50" y1="56" x2="50" y2="63" stroke="#0f172a" stroke-width="2"/>
                     <line x1="78" y1="56" x2="78" y2="63" stroke="#2563eb" stroke-width="2"/>
                     <rect x="20" y="18" width="12" height="14" rx="2" fill="#334155"/>
-                    <circle cx="26" cy="25" r="3" fill="${active ? '#22c55e' : '#f59e0b'}"/>
+                    <circle class="sensor-toggle-hit" cx="26" cy="25" r="5" fill="${active ? '#22c55e' : '#f59e0b'}" onclick="toggleSwitchState('${n.id}')"/>
                     <rect x="32" y="16" width="58" height="18" fill="url(#mat-chrome)" stroke="#475569" stroke-width="1"/>
                     <g stroke="#475569" stroke-width="0.9" opacity="0.75">
                         <line x1="38" y1="16" x2="38" y2="34"/><line x1="42" y1="16" x2="42" y2="34"/><line x1="46" y1="16" x2="46" y2="34"/>
@@ -829,19 +903,18 @@
             const q1 = n && n.q1;
             const tag = escapeHtml((n && n.tag) || '-KF1');
             const lvl = typeof tankLevel !== 'undefined' ? Math.round(tankLevel) : 49;
+            const inputLabels = ['L+', 'M', 'I0.0', 'I0.1', 'I0.2', 'I0.3', 'I0.4', 'IW64'];
+            const inputColors = ['#cbd5e1', '#cbd5e1', '#38bdf8', '#38bdf8', '#94a3b8', '#94a3b8', '#94a3b8', '#facc15'];
+            const inputLabelHtml = inputLabels.map((label, index) =>
+                `<text x="${ports[index].x}" y="12" fill="${inputColors[index]}" font-size="4.8" font-family="monospace" font-weight="bold" text-anchor="middle">${label}</text>`
+            ).join('');
             return `
             <div class="hw-wrap ltr-isolate">
                 <svg width="156" height="118" viewBox="0 0 156 118" filter="url(#real-shadow)">
                     <rect x="24" y="110" width="16" height="7" rx="1.5" fill="#ea580c"/>
                     <rect x="116" y="110" width="16" height="7" rx="1.5" fill="#ea580c"/>
                     <rect x="4" y="3" width="148" height="108" rx="4" fill="url(#mat-plc-body)" stroke="#475569" stroke-width="1.5"/>
-                    <text x="18" y="12" fill="#cbd5e1" font-size="5" font-family="monospace" font-weight="bold" text-anchor="middle">L+</text>
-                    <text x="34" y="12" fill="#cbd5e1" font-size="5" font-family="monospace" font-weight="bold" text-anchor="middle">M</text>
-                    <text x="51" y="12" fill="#38bdf8" font-size="5" font-family="monospace" font-weight="bold" text-anchor="middle">I0.0</text>
-                    <text x="70" y="12" fill="#38bdf8" font-size="5" font-family="monospace" font-weight="bold" text-anchor="middle">I0.1</text>
-                    <text x="89" y="12" fill="#94a3b8" font-size="5" font-family="monospace" font-weight="bold" text-anchor="middle">I0.2</text>
-                    <text x="108" y="12" fill="#94a3b8" font-size="5" font-family="monospace" font-weight="bold" text-anchor="middle">I0.3</text>
-                    <text x="132" y="12" fill="#facc15" font-size="5" font-family="monospace" font-weight="bold" text-anchor="middle">IW64</text>
+                    ${inputLabelHtml}
                     <rect x="8" y="31" width="140" height="10" rx="1.5" fill="#0d9488"/>
                     <text x="12" y="38" fill="#ffffff" font-size="6" font-weight="bold">${titleText}</text>
                     <text x="144" y="38" fill="#ccfbf1" font-size="5" font-family="monospace" text-anchor="end">24V DC / AI</text>
@@ -865,8 +938,8 @@
                     <circle cx="92" cy="87" r="2.2" fill="#374151"/>
                     <circle cx="132" cy="87" r="2.2" fill="#3b82f6"/>
                     <text x="24" y="108" fill="#cbd5e1" font-size="5.3" font-family="monospace" font-weight="bold" text-anchor="middle">Q0.0</text>
-                    <text x="58" y="108" fill="#cbd5e1" font-size="5.3" font-family="monospace" font-weight="bold" text-anchor="middle">Q0.1</text>
-                    <text x="92" y="108" fill="#cbd5e1" font-size="5.3" font-family="monospace" font-weight="bold" text-anchor="middle">Q0.2</text>
+                    <text x="60" y="108" fill="#cbd5e1" font-size="5.3" font-family="monospace" font-weight="bold" text-anchor="middle">Q0.1</text>
+                    <text x="96" y="108" fill="#cbd5e1" font-size="5.3" font-family="monospace" font-weight="bold" text-anchor="middle">Q0.2</text>
                     <text x="132" y="108" fill="#cbd5e1" font-size="5.3" font-family="monospace" font-weight="bold" text-anchor="middle">0V</text>
                     ${svgBrassScrews(ports)}
                 </svg>
@@ -1066,6 +1139,28 @@
             }
         ];
 
+        const COMPACT_PLC_PORTS = [
+            { id: 'L+', x: 12, y: 22, hideLbl: true }, { id: 'M', x: 30, y: 22, hideLbl: true },
+            { id: 'I0.0', x: 48, y: 22, hideLbl: true }, { id: 'I0.1', x: 66, y: 22, hideLbl: true },
+            { id: 'I0.2', x: 84, y: 22, hideLbl: true }, { id: 'I0.3', x: 102, y: 22, hideLbl: true },
+            { id: 'I0.4', x: 120, y: 22, hideLbl: true }, { id: 'IW64', x: 140, y: 22, hideLbl: true },
+            { id: 'Q0.0', x: 24, y: 97, hideLbl: true }, { id: 'Q0.1', x: 60, y: 97, hideLbl: true },
+            { id: 'Q0.2', x: 96, y: 97, hideLbl: true }, { id: '0V', x: 132, y: 97, hideLbl: true }
+        ];
+        for (const [type, title] of [['PLC_8DI_4DO', 'MINI PLC'], ['PLC_14IO', 'PLC 14 I/O'], ['PLC_24IO', 'PLC 24 I/O']]) {
+            const def = CATEGORIES.flatMap(category => category.items).find(item => item.type === type);
+            if (def) {
+                def.ports = COMPACT_PLC_PORTS;
+                def.render = node => renderSimurelayPLC(node, title, COMPACT_PLC_PORTS);
+            }
+        }
+        const s7Def = CATEGORIES.flatMap(category => category.items).find(item => item.type === 'S7_1200_PLC');
+        if (s7Def) {
+            const renderS7 = s7Def.render;
+            s7Def.ports = [...s7Def.ports, { id: 'IW66', x: 120, y: 15, hideLbl: true }];
+            s7Def.render = node => renderS7(node).replace('</svg></div>', `${svgBrassScrews([{ id: 'IW66', x: 120, y: 15 }])}</svg></div>`);
+        }
+
         /* =========================================================
            2. ENGINE STATE, GLOBAL PRODUCTION LINES LIBRARY & SNAP
            جميع الحقوق محفوظة لدى المهندس منتظر عون
@@ -1179,7 +1274,7 @@
             }
         };
 
-        let nodes = [], wires = [], historyStack = [], nodeSeq = 0;
+        let nodes = [], wires = [], historyStack = [], nodeSeq = 0, nextNodeZIndex = 20;
         let sharedCircuitLoaded = false;
         let pendingPort = null, selectedNodeId = null, selectedWireId = null;
         let currentWireColor = '#ef4444', currentWireGauge = '1.5';
@@ -1611,6 +1706,26 @@
             return node;
         }
 
+        function findAvailableSpawnPosition(type, occupied, preferredSlot = 0) {
+            const def = getCompDef(type);
+            if (!def) return null;
+            const pad = 16, columns = 8, slots = 88;
+            for (let offset = 0; offset < slots; offset++) {
+                const slot = (preferredSlot + offset) % slots;
+                const x = 100 + (slot % columns) * 300;
+                const y = 130 + Math.floor(slot / columns) * 220;
+                const candidate = { x, y, w: def.w, h: def.h };
+                const collision = occupied.some(rect =>
+                    candidate.x < rect.x + rect.w + pad && candidate.x + candidate.w + pad > rect.x &&
+                    candidate.y < rect.y + rect.h + pad && candidate.y + candidate.h + pad > rect.y);
+                if (!collision) {
+                    occupied.push(candidate);
+                    return { x, y };
+                }
+            }
+            return null;
+        }
+
         function addComponent(type, customX, customY, customTag) {
             const node = createComponentNode(type, customX, customY, customTag);
             if (!node) return null;
@@ -1712,6 +1827,7 @@
                     stage.appendChild(el);
                 }
                 retained.add(node.id);
+                el.dataset.nodeType = node.type;
                 el.classList.toggle('selected-node', node.id === selectedNodeId);
                 el.classList.toggle('node-damaged', Boolean(node.damaged));
                 el.style.left = `${finiteClamped(node.x, 0, 0, 2600)}px`;
@@ -1725,7 +1841,7 @@
                     const active = pendingPort && pendingPort.nodeId === node.id && pendingPort.portId === port.id;
                     const lblTop = port.y < 30 ? -12 : 12;
                     const label = port.hideLbl ? '' : `<span class="term-lbl" style="left:${port.x}px;top:${port.y + lblTop}px;transform:translateX(-50%);">${escapeHtml(port.id)}</span>`;
-                    return `<div class="term-port ${active ? 'active-pin' : ''}" style="left:${port.x}px;top:${port.y}px;" onclick="handlePortClick(event, '${node.id}', '${escapeHtml(port.id)}')" title="${escapeHtml(node.tag)}:${escapeHtml(port.id)}"></div>${label}`;
+                    return `<div class="term-port ${active ? 'active-pin' : ''}" data-port-id="${escapeHtml(port.id)}" style="left:${port.x}px;top:${port.y}px;" onclick="handlePortClick(event, '${node.id}', '${escapeHtml(port.id)}')" title="${escapeHtml(node.tag)}:${escapeHtml(port.id)}"></div>${label}`;
                 }).join('');
                 setSafeMarkup(el, faultHtml + def.render(node) + portsHtml);
                 el.dataset.renderKey = renderKey;
@@ -1779,7 +1895,11 @@
 
         function selectNode(id) {
             selectedNodeId = id; selectedWireId = null;
-            document.querySelectorAll('.sim-node').forEach(el => el.classList.toggle('selected-node', el.id === id));
+            document.querySelectorAll('.sim-node').forEach(el => {
+                const selected = el.id === id;
+                el.classList.toggle('selected-node', selected);
+                if (selected) el.style.zIndex = String(++nextNodeZIndex);
+            });
             drawWires();
             const node = nodes.find(n => n.id === id);
             const bar = document.getElementById('propBar');
@@ -1806,6 +1926,36 @@
             if (node.damaged) controls += `<button data-action="repair" data-node-id="${safeId}" class="t-btn" style="height:26px;background:#10b981;color:#042f2e;border:none;">إصلاح التلف</button>`;
             ctrl.innerHTML = controls;
             bar.classList.add('open');
+            positionPropertyBar();
+        }
+
+        function positionPropertyBar() {
+            if (window.innerWidth > 768) return;
+            const bar = document.getElementById('propBar');
+            const canvas = document.getElementById('canvasArea');
+            const selected = document.getElementById(selectedNodeId);
+            if (!bar.classList.contains('open') || !canvas) return;
+            const canvasRect = canvas.getBoundingClientRect();
+            const nodeRect = selected?.getBoundingClientRect();
+            const wireRect = document.querySelector('.floating-wire-bar').getBoundingClientRect();
+            const overlay = document.getElementById('liveLineOverlay');
+            const overlayRect = overlay.style.display === 'none' ? null : overlay.getBoundingClientRect();
+            const banner = document.getElementById('wiringBanner');
+            const bannerRect = banner.classList.contains('open') ? banner.getBoundingClientRect() : null;
+            const zoomRect = document.querySelector('.zoom-controls').getBoundingClientRect();
+            const barWidth = bar.offsetWidth, barHeight = bar.offsetHeight;
+            const minTop = Math.max(wireRect.bottom, overlayRect?.bottom || 0, bannerRect?.bottom || 0) - canvasRect.top + 8;
+            const maxTop = zoomRect.top - canvasRect.top - barHeight - 8;
+            const desiredLeft = nodeRect ? nodeRect.left - canvasRect.left + (nodeRect.width - barWidth) / 2 : 8;
+            const left = Math.max(8, Math.min(desiredLeft, canvas.clientWidth - barWidth - 8));
+            const above = nodeRect ? nodeRect.top - canvasRect.top - barHeight - 8 : maxTop;
+            const below = nodeRect ? nodeRect.bottom - canvasRect.top + 8 : maxTop;
+            let top = above >= minTop ? above : (below <= maxTop ? below : maxTop);
+            top = Math.max(minTop, Math.min(top, maxTop));
+            bar.style.left = `${left}px`;
+            bar.style.right = 'auto';
+            bar.style.top = `${top}px`;
+            bar.style.bottom = 'auto';
         }
 
         function updateNodeProp(id, key, val, liveOnly) {
@@ -1857,8 +2007,25 @@
 
         function handleCanvasBgClick() {
             closeMoreMenu();
+            if (pendingPort) cancelWiring();
             if (selectedWireId) { selectedWireId = null; drawWires(); }
             if (selectedNodeId) { selectedNodeId = null; document.querySelectorAll('.sim-node').forEach(el => el.classList.remove('selected-node')); document.getElementById('propBar').classList.remove('open'); }
+        }
+
+        function updateWiringBanner() {
+            const banner = document.getElementById('wiringBanner');
+            const hint = document.getElementById('wiringHint');
+            if (!banner || !hint) return;
+            banner.classList.toggle('open', Boolean(pendingPort));
+            document.getElementById('canvasArea').classList.toggle('wiring-active', Boolean(pendingPort));
+            hint.textContent = pendingPort ? `اختر الطرف الثاني لـ (${pendingPort.portId})...` : '';
+        }
+
+        function cancelWiring() {
+            if (!pendingPort) return;
+            pendingPort = null;
+            updateWiringBanner();
+            renderAllNodes();
         }
 
         function setWireColor(c, el) {
@@ -1875,41 +2042,49 @@
 
         function handlePortClick(e, nodeId, portId) {
             e.stopPropagation();
-            if (wires.length >= 500) { pendingPort = null; showProbeReading('الحد الأقصى هو 500 سلك لكل مشروع.'); return; }
+            if (wires.length >= 500) { cancelWiring(); showProbeReading('الحد الأقصى هو 500 سلك لكل مشروع.', 'warning'); return; }
             if (!pendingPort) {
                 pendingPort = { nodeId, portId };
-                document.getElementById('wiringHint').textContent = `اختر الطرف الثاني لـ (${portId})...`;
+                updateWiringBanner();
                 renderAllNodes();
                 return;
             }
             if (pendingPort.nodeId === nodeId && pendingPort.portId === portId) {
-                pendingPort = null; document.getElementById('wiringHint').textContent = ''; renderAllNodes(); return;
+                cancelWiring(); return;
             }
             saveHistory();
             wires.push({ id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), fromNode: pendingPort.nodeId, fromPort: pendingPort.portId, toNode: nodeId, toPort: portId, color: currentWireColor, gauge: currentWireGauge, energized: false, shortCircuit: false, overheated: false });
-            pendingPort = null; document.getElementById('wiringHint').textContent = '';
+            pendingPort = null; updateWiringBanner();
             renderAllNodes(); saveToLocalStorage();
             if (isRunning) evaluateCircuit();
         }
 
         function getPortStageCoord(node, portId) {
-            const def = getCompDef(node.type);
-            const p = def ? def.ports.find(x => x.id === portId) : null;
-            const lx = p ? p.x : 20, ly = p ? p.y : 20;
-            const cx = (def && def.w ? def.w : 80) / 2, cy = (def && def.h ? def.h : 70) / 2;
-            const rad = ((node.rot || 0) * Math.PI) / 180;
-            const dx = lx - cx, dy = ly - cy;
-            return { x: node.x + cx + (dx * Math.cos(rad) - dy * Math.sin(rad)), y: node.y + cy + (dx * Math.sin(rad) + dy * Math.cos(rad)) };
+            const nodeElement = document.getElementById(node.id);
+            const port = nodeElement && [...nodeElement.querySelectorAll('.term-port')].find(el => el.dataset.portId === portId);
+            const stage = document.getElementById('workspaceStage');
+            if (!port || !stage || !Number.isFinite(zoomScale) || zoomScale <= 0) return null;
+            const pinRect = port.getBoundingClientRect();
+            const stageRect = stage.getBoundingClientRect();
+            const x = (pinRect.left + pinRect.width / 2 - stageRect.left) / zoomScale;
+            const y = (pinRect.top + pinRect.height / 2 - stageRect.top) / zoomScale;
+            if (!Number.isFinite(x) || !Number.isFinite(y) || x <= 0 || y <= 0) return null;
+            return { x, y };
         }
 
         function drawWires() {
             const svg = document.getElementById('wiresSvg');
             if (!svg) return;
+            svg.setAttribute('width', '2600');
+            svg.setAttribute('height', '2600');
+            svg.setAttribute('viewBox', '0 0 2600 2600');
+            svg.style.overflow = 'visible';
             svg.innerHTML = '';
             wires.forEach(w => {
                 const n1 = nodes.find(n => n.id === w.fromNode), n2 = nodes.find(n => n.id === w.toNode);
                 if (!n1 || !n2) return;
                 const p1 = getPortStageCoord(n1, w.fromPort), p2 = getPortStageCoord(n2, w.toPort);
+                if (!p1 || !p2) return;
                 const midX = (p1.x + p2.x) / 2;
                 const radius = Math.max(0, Math.min(8, Math.abs(midX - p1.x) / 2, Math.abs(midX - p2.x) / 2, Math.abs(p2.y - p1.y) / 2));
                 const d = radius
@@ -1917,6 +2092,7 @@
                     : `M ${p1.x} ${p1.y} L ${midX} ${p1.y} L ${midX} ${p2.y} L ${p2.x} ${p2.y}`;
                 const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
                 path.setAttribute('d', d);
+                path.setAttribute('data-wire-id', w.id);
                 const strokeW = w.gauge === '10.0' ? 5.2 : (w.gauge === '6.0' ? 4.5 : (w.gauge === '4.0' ? 4 : 3.3));
                 path.setAttribute('stroke', w.color || '#ef4444');
                 path.setAttribute('stroke-width', strokeW);
@@ -1943,6 +2119,7 @@
             document.getElementById('propActionBtns').style.display = 'none';
             document.getElementById('propDynamicCtrl').innerHTML = `<button class="t-btn" style="height:26px;color:#f87171;border-color:#7f1d1d;" onclick="deleteSelectedWire()">حذف السلك</button>`;
             bar.classList.add('open');
+            positionPropertyBar();
         }
 
         function deleteSelectedWire() {
@@ -1952,9 +2129,29 @@
             drawWires(); saveToLocalStorage();
         }
 
-        function showProbeReading(msg) {
+        function positionProbeBadge() {
             const badge = document.getElementById('probeBadge');
-            badge.textContent = msg; badge.style.display = 'block';
+            const canvas = document.getElementById('canvasArea');
+            if (!badge || !canvas || badge.style.display === 'none') return;
+            const canvasRect = canvas.getBoundingClientRect();
+            const wireBar = document.querySelector('.floating-wire-bar').getBoundingClientRect();
+            const overlayEl = document.getElementById('liveLineOverlay');
+            const overlayRect = overlayEl.style.display === 'none' ? null : overlayEl.getBoundingClientRect();
+            const banner = document.getElementById('wiringBanner');
+            const bannerRect = banner.classList.contains('open') ? banner.getBoundingClientRect() : null;
+            const zoomRect = document.querySelector('.zoom-controls').getBoundingClientRect();
+            const topEdge = Math.max(wireBar.bottom, overlayRect?.bottom || 0, bannerRect?.bottom || 0);
+            const upperLimit = zoomRect.top - canvasRect.top - badge.offsetHeight - 8;
+            const preferred = topEdge - canvasRect.top + 8;
+            badge.style.top = `${Math.max(6, Math.min(preferred, Math.max(6, upperLimit)))}px`;
+        }
+
+        function showProbeReading(msg, kind = 'success') {
+            const badge = document.getElementById('probeBadge');
+            badge.textContent = msg;
+            badge.classList.toggle('warning', kind === 'warning');
+            badge.style.display = 'block';
+            positionProbeBadge();
             clearTimeout(badge._t);
             badge._t = setTimeout(() => { badge.style.display = 'none'; }, 4200);
         }
@@ -2354,43 +2551,184 @@
             if (!hasShort && !hasOverheat && !hasDmg && !hasTripped) showProbeReading('✅ الفحص سليم: لا توجد قواصر أو أحمال زائدة أو أعطال.');
         }
 
-        function smartAutoWireBoard() {
-            if (nodes.length < 2) { alert('أضف عنصرين على الأقل أولاً.'); return; }
-            saveHistory();
-            const pwr = nodes.find(n => n.type === 'SUPPLY_3P' || n.type === 'ATS_GRID' || n.type === 'CAT_GENSET');
-            const mcb = nodes.find(n => n.type.startsWith('MCB_') || n.type === 'MPCB');
-            const km = nodes.find(n => n.type.startsWith('KM_'));
-            const motor = nodes.find(n => n.type === 'MOTOR_SD' || n.type === 'MOTOR_PTC' || n.type === 'VALVE_PUMP_UNIT' || n.type === 'PUMP_1P');
-            const startBtn = nodes.find(n => n.type === 'BTN_START');
-            const stopBtn = nodes.find(n => n.type === 'BTN_STOP' || n.type === 'BTN_DUAL');
-            const overload = nodes.find(n => n.type === 'OVERLOAD');
-            const addW = (n1, p1, n2, p2, color, gauge) => {
-                if (!n1 || !n2 || wires.length >= 500) return;
-                if (!wires.some(w => (w.fromNode === n1.id && w.fromPort === p1 && w.toNode === n2.id && w.toPort === p2)
-                    || (w.fromNode === n2.id && w.fromPort === p2 && w.toNode === n1.id && w.toPort === p1))) {
-                    wires.push({ id: 'w_auto_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), fromNode: n1.id, fromPort: p1, toNode: n2.id, toPort: p2, color, gauge: gauge || '2.5', energized: false, shortCircuit: false, overheated: false });
+        async function smartAutoWireBoard() {
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            const skippedReasons = new Set();
+            const createdWireIds = [];
+            let createdCount = 0, historySaved = false;
+            const note = reason => skippedReasons.add(reason);
+            const hasPort = (node, id) => Boolean(node && getCompDef(node.type)?.ports.some(port => port.id === id));
+            const firstPort = (node, ids) => ids.find(id => hasPort(node, id));
+            const addWire = (fromNode, fromPort, toNode, toPort, color = '#10b981', gauge = '1.5') => {
+                if (!fromNode || !toNode) { note('تعذر العثور على عنصر متوافق.'); return false; }
+                if (!hasPort(fromNode, fromPort) || !hasPort(toNode, toPort)) {
+                    note(`طرف غير موجود: ${fromNode.tag}:${fromPort} أو ${toNode.tag}:${toPort}.`);
+                    return false;
                 }
+                if (!getPortStageCoord(fromNode, fromPort) || !getPortStageCoord(toNode, toPort)) {
+                    note(`طرف غير ظاهر على اللوحة: ${fromNode.tag}:${fromPort} أو ${toNode.tag}:${toPort}.`);
+                    return false;
+                }
+                if (wires.some(w =>
+                    (w.fromNode === fromNode.id && w.fromPort === fromPort && w.toNode === toNode.id && w.toPort === toPort) ||
+                    (w.fromNode === toNode.id && w.fromPort === toPort && w.toNode === fromNode.id && w.toPort === fromPort))) {
+                    note('بعض الأطراف المطلوبة موصولة مسبقاً.');
+                    return false;
+                }
+                if (wires.length >= 500) { note('تم بلوغ حد 500 سلك.'); return false; }
+                if (!historySaved) { saveHistory(); historySaved = true; }
+                const id = `w_auto_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                wires.push({
+                    id,
+                    fromNode: fromNode.id, fromPort, toNode: toNode.id, toPort,
+                    color, gauge, energized: false, shortCircuit: false, overheated: false
+                });
+                createdWireIds.push(id);
+                return true;
             };
-            const sourceL1 = pwr && (pwr.type === 'SUPPLY_3P' || pwr.type === 'CAT_GENSET' ? 'L1' : 'L');
-            const sourceNeutral = pwr && 'N';
-            if (pwr && mcb) { addW(pwr, sourceL1, mcb, '1', '#ef4444', '4.0'); if (mcb.type !== 'MCB_1P') { addW(pwr, 'L2', mcb, '3', '#eab308', '4.0'); addW(pwr, 'L3', mcb, '5', '#3b82f6', '4.0'); } }
-            if (mcb && km) { addW(mcb, '2', km, 'L1', '#ef4444', '4.0'); addW(mcb, '4', km, 'L2', '#eab308', '4.0'); addW(mcb, '6', km, 'L3', '#3b82f6', '4.0'); }
-            if (km && motor) { addW(km, 'T1', motor, 'U1', '#ef4444', '4.0'); addW(km, 'T2', motor, 'V1', '#eab308', '4.0'); addW(km, 'T3', motor, 'W1', '#3b82f6', '4.0'); }
-            if (mcb && overload && stopBtn && startBtn && km) {
-                addW(mcb, '2', overload, '95', '#ef4444', '1.5');
-                addW(overload, '96', stopBtn, '1', '#ef4444', '1.5');
-                addW(stopBtn, '2', startBtn, '3', '#ef4444', '1.5');
-                addW(startBtn, '3', km, '13', '#10b981', '1.5');
-                addW(startBtn, '4', km, '14', '#10b981', '1.5');
-                addW(startBtn, '4', km, 'A1', '#10b981', '1.5');
-            } else if (pwr && startBtn && km) {
-                addW(pwr, sourceL1, startBtn, '3', '#ef4444', '1.5');
-                addW(startBtn, '4', km, 'A1', '#10b981', '1.5');
+
+            const plcTypes = new Set(['S7_1200_PLC', 'PLC_8DI_4DO', 'PLC_14IO', 'PLC_24IO']);
+            const plcs = nodes.filter(node => plcTypes.has(node.type));
+            if (plcs.length) {
+                const sensors = nodes.filter(node => node.type === 'PROX_PNP' || node.type === 'PROX_NPN');
+                for (const [sensorIndex, sensor] of sensors.entries()) {
+                    const plc = plcs[sensorIndex % plcs.length];
+                    const inputs = getCompDef(plc.type).ports
+                        .filter(port => /^I0\.\d+$/.test(port.id))
+                        .map(port => port.id)
+                        .sort((a, b) => Number(a.slice(3)) - Number(b.slice(3)));
+                    const preferred = sensor.type === 'PROX_PNP' ? ['I0.3', 'I0.0', 'I0.1'] : ['I0.4', 'I0.1', 'I0.0'];
+                    const input = preferred.find(id => inputs.includes(id)) || inputs.find(id => !wires.some(w => w.toNode === plc.id && w.toPort === id));
+                    const common = firstPort(plc, ['M', '0V']);
+                    const supply = firstPort(plc, ['L+']);
+                    if (!input) note(`${sensor.tag}: لا يوجد دخل رقمي متاح على ${plc.tag}.`);
+                    if (!common || !supply) note(`${plc.tag}: أطراف L+ أو M/0V غير متاحة لتغذية الحساس.`);
+                    if (supply) addWire(plc, supply, sensor, 'BN+', '#ef4444');
+                    if (input) addWire(sensor, 'BK', plc, input, '#10b981');
+                    if (common) addWire(sensor, 'BU-', plc, common, '#38bdf8');
+                }
+
+                const transmitters = nodes.filter(node => node.type.startsWith('TX_'));
+                for (const tx of transmitters) {
+                    const plc = plcs.find(candidate => firstPort(candidate, ['IW64', 'IW66'])) || plcs[0];
+                    const analogInputs = getCompDef(plc.type).ports
+                        .filter(port => /^IW\d+$/.test(port.id))
+                        .map(port => port.id)
+                        .filter(id => !wires.some(w => (w.toNode === plc.id && w.toPort === id) || (w.fromNode === plc.id && w.fromPort === id)));
+                    const analogInput = analogInputs[0];
+                    const plcSupply = firstPort(plc, ['L+']);
+                    const plcCommon = firstPort(plc, ['M', '0V']);
+                    if (plcSupply) addWire(plc, plcSupply, tx, '24V', '#ef4444');
+                    else note(`${plc.tag}: لا يوجد طرف تغذية 24V متوافق.`);
+                    if (plcCommon) addWire(tx, 'GND', plc, plcCommon, '#38bdf8');
+                    else note(`${plc.tag}: لا يوجد طرف مشترك 0V متوافق.`);
+                    if (analogInput) addWire(tx, 'OUT', plc, analogInput, '#10b981');
+                    else note(`${tx.tag}: لا يوجد دخل تماثلي IW متاح على ${plc.tag}.`);
+                }
+
+                const servos = nodes.filter(node => node.type === 'SERVO_MOTOR');
+                const controllers5V = nodes.filter(node => ['ARDUINO_UNO', 'ARDUINO_MEGA'].includes(node.type));
+                for (const servo of servos) {
+                    const controller = controllers5V.find(candidate => hasPort(candidate, '5V') && hasPort(candidate, 'GND') && hasPort(candidate, 'D9'));
+                    if (!controller) {
+                        note(`${servo.tag}: تم تخطي السيرفو؛ خرج PLC بجهد 24V غير متوافق مع أطراف 5V/PWM/GND ولا يوجد متحكم 5V.`);
+                        continue;
+                    }
+                    addWire(controller, '5V', servo, '5V', '#ef4444');
+                    addWire(controller, 'D9', servo, 'PWM', '#10b981');
+                    addWire(controller, 'GND', servo, 'GND', '#38bdf8');
+                }
+
+                for (const load of nodes.filter(node =>
+                    ['PUMP_1P', 'VALVE_PUMP_UNIT', 'MOTOR_SD', 'MOTOR_PTC', 'MOTOR_DC24', 'HEATER_FAN',
+                        'TOWER_2', 'TOWER_3', 'LAMP_GREEN', 'LAMP_RED', 'SIREN'].includes(node.type))) {
+                    note(`${load.tag}: تم تخطي الحمل؛ يلزم مصدر وجهد مناسب مع قاطع/كونتاكتور أو مرحل واجهة، ولن يوصّل مباشرة بمخرج PLC.`);
+                }
+                if (!nodes.some(node => node.type === 'SUPPLY_3P' || node.type === 'CAT_GENSET')) {
+                    note('لا يوجد مصدر تغذية خارجي ضمن القالب؛ أسلاك PLC والحساسات وحدها لا تشغّل الدائرة.');
+                }
+            } else {
+                const supply = nodes.find(node => ['SUPPLY_3P', 'ATS_GRID', 'CAT_GENSET'].includes(node.type));
+                const breaker = nodes.find(node => node.type.startsWith('MCB_') || node.type === 'MPCB');
+                const contactor = nodes.find(node => node.type.startsWith('KM_'));
+                const motor = nodes.find(node => ['MOTOR_SD', 'MOTOR_PTC'].includes(node.type));
+                const start = nodes.find(node => node.type === 'BTN_START' || node.type === 'BTN_DUAL');
+                const stop = nodes.find(node => node.type === 'BTN_STOP' || node.type === 'BTN_DUAL');
+                const overload = nodes.find(node => node.type === 'OVERLOAD');
+
+                if (supply && breaker) {
+                    const sourcePhases = supply.type === 'ATS_GRID' ? ['L'] : ['L1', 'L2', 'L3'];
+                    const breakerInputs = ['1', '3', '5'];
+                    const breakerOutputs = ['2', '4', '6'];
+                    const contactorInputs = ['L1', 'L2', 'L3'];
+                    const phases = breaker.type === 'MCB_1P' ? 1 : 3;
+                    for (let i = 0; i < phases; i++) {
+                        addWire(supply, sourcePhases[i], breaker, breakerInputs[i], ['#ef4444', '#eab308', '#3b82f6'][i], '4.0');
+                        if (contactor) addWire(breaker, breakerOutputs[i], contactor, contactorInputs[i], ['#ef4444', '#eab308', '#3b82f6'][i], '4.0');
+                    }
+                } else {
+                    note('يلزم مصدر طاقة وقاطع متوافقان لتوصيل دائرة القدرة.');
+                }
+
+                if (contactor && motor) {
+                    for (const [out, input, color] of [['T1', 'U1', '#ef4444'], ['T2', 'V1', '#eab308'], ['T3', 'W1', '#3b82f6']]) {
+                        addWire(contactor, out, motor, input, color, '4.0');
+                    }
+                }
+                for (const load of nodes.filter(node => ['PUMP_1P', 'VALVE_PUMP_UNIT'].includes(node.type))) {
+                    note(`${load.tag}: تم تخطي المضخة أحادية الطور؛ يلزم توصيل طور/محايد عبر حماية وكونتاكتور مناسبين.`);
+                }
+
+                if (breaker && contactor && start && stop) {
+                    const controlFeed = firstPort(breaker, ['2']);
+                    const stopIn = firstPort(stop, ['1']);
+                    const stopOut = firstPort(stop, ['2']);
+                    const startIn = firstPort(start, ['3']);
+                    const startOut = firstPort(start, ['4']);
+                    if (overload) {
+                        addWire(breaker, controlFeed, overload, '95', '#ef4444');
+                        addWire(overload, '96', stop, stopIn, '#ef4444');
+                    } else addWire(breaker, controlFeed, stop, stopIn, '#ef4444');
+                    addWire(stop, stopOut, start, startIn, '#ef4444');
+                    addWire(stop, stopOut, contactor, '13', '#10b981');
+                    addWire(start, startOut, contactor, 'A1', '#10b981');
+                    addWire(contactor, '14', contactor, 'A1', '#10b981');
+                    const neutral = supply && firstPort(supply, ['N']);
+                    if (neutral) addWire(contactor, 'A2', supply, neutral, '#38bdf8');
+                    else note('لم يُوصل ملف الكونتاكتور؛ لا يوجد طرف محايد في المصدر المحدد.');
+                } else if (start || stop || overload) {
+                    note('تعذر إكمال التحكم الذاتي؛ يلزم قاطع وكونتاكتور وزر تشغيل وإيقاف متوافقون.');
+                }
             }
-            if (km && pwr) addW(km, 'A2', pwr, sourceNeutral, '#38bdf8', '1.5');
-            renderAllNodes(); saveToLocalStorage();
-            if (isRunning) evaluateCircuit();
-            showProbeReading('تم التوصيل التلقائي لدائرة القوة والتحكم بنجاح!');
+
+            const connectedNodeIds = new Set(wires.flatMap(w => [w.fromNode, w.toNode]));
+            for (const node of nodes) {
+                if (!connectedNodeIds.has(node.id) && ![...skippedReasons].some(reason => reason.includes(node.tag))) {
+                    note(`${node.tag}: لم يُوصّل تلقائياً لعدم وجود قاعدة توافق آمنة لأطرافه.`);
+                }
+            }
+            if (!createdWireIds.length && !skippedReasons.size) note('لم يتم العثور على عقد وأطراف متوافقة للتوصيل.');
+            if (createdWireIds.length) {
+                renderAllNodes();
+                if (isRunning) evaluateCircuit();
+                await new Promise(resolve => requestAnimationFrame(resolve));
+                drawWires();
+                const drawnIds = new Set([...document.querySelectorAll('#wiresSvg .wire-stroke')].map(path => path.dataset.wireId));
+                const drawnAutoIds = new Set(createdWireIds.filter(id => drawnIds.has(id)));
+                createdCount = drawnAutoIds.size;
+                if (createdCount !== createdWireIds.length) {
+                    wires = wires.filter(w => !createdWireIds.includes(w.id) || drawnAutoIds.has(w.id));
+                    note(`${createdWireIds.length - createdCount} سلك لم يُرسم لغياب إحداثيات طرف صالحة.`);
+                    renderAllNodes();
+                    drawWires();
+                }
+                if (createdCount) saveToLocalStorage();
+            }
+            const details = [...skippedReasons].slice(0, 3).join(' ');
+            const message = createdCount
+                ? `تم توصيل ${createdCount} سلك بنجاح.${details ? ` ملاحظات: ${details}` : ''}`
+                : `لم يتم إنشاء أي أسلاك: ${details || 'لا توجد أطراف متوافقة أو أن الأسلاك موجودة مسبقاً.'}`;
+            showProbeReading(message, createdCount && !skippedReasons.size ? 'success' : 'warning');
         }
 
         function clearWorkspace() {
@@ -2510,20 +2848,30 @@
             openDock('lines');
         }
 
-        function spawnPresetComponentsToCanvas(key) {
+        async function spawnPresetComponentsToCanvas(key) {
             const p = Object.hasOwn(PRODUCTION_LINES_LIBRARY, key) ? PRODUCTION_LINES_LIBRARY[key] : null;
             if (!p) return;
             selectLinePreset(key);
+            closeDock();
             saveHistory();
-            const startX = 120, startY = 120;
+            const occupied = nodes.map(node => {
+                const def = getCompDef(node.type);
+                const rotated = Math.abs(node.rot % 180) === 90;
+                return { x: node.x, y: node.y, w: rotated ? def.h : def.w, h: rotated ? def.w : def.h };
+            });
+            let spawnedCount = 0, placementFailures = 0;
             p.elements.forEach((el, idx) => {
-                const col = idx % 2, row = Math.floor(idx / 2);
-                const node = createComponentNode(el.type, startX + col * 210, startY + row * 145, el.tag);
-                if (node) nodes.push(node);
+                const position = findAvailableSpawnPosition(el.type, occupied, Math.floor(idx / 2) * 8 + (idx % 2));
+                if (!position) { placementFailures++; return; }
+                const node = createComponentNode(el.type, position.x, position.y, el.tag);
+                if (node) { nodes.push(node); spawnedCount++; }
             });
             renderAllNodes(); saveToLocalStorage();
             fitToScreen();
-            showProbeReading(`تمت إضافة عناصر خط "${p.title}" إلى اللوحة!`);
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            drawWires();
+            if (placementFailures) showProbeReading(`تمت إضافة ${spawnedCount} عنصر؛ تعذر وضع ${placementFailures} دون تداخل. أفرغ مساحة ثم أعد المحاولة.`, 'warning');
+            else showProbeReading(`تمت إضافة عناصر خط "${p.title}" إلى اللوحة!`);
         }
 
         function renderProductionLinesDock(box) {
@@ -2777,11 +3125,23 @@
         }
 
         window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeMoreMenu();
+                if (pendingPort) cancelWiring();
+                return;
+            }
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoAction(); }
             if (e.key === 'Delete' || e.key === 'Backspace') { if (selectedNodeId) deleteSelectedNode(); else if (selectedWireId) deleteSelectedWire(); }
             if (e.key.toLowerCase() === 'r' && selectedNodeId) rotateSelectedNode();
         });
+        document.addEventListener('pointerdown', event => {
+            const menu = document.getElementById('moreMenuPop');
+            const trigger = document.getElementById('btnMoreTools');
+            if (menu.classList.contains('open') && !menu.contains(event.target) && !trigger.contains(event.target)) closeMoreMenu();
+        });
+        window.addEventListener('resize', positionMoreMenu);
+        document.addEventListener('scroll', positionMoreMenu, true);
 
         buildPalette();
         document.querySelectorAll('.filter-chip').forEach(chip => chip.addEventListener('click', () => {
